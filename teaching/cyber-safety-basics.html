@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber safety basics</title>
+<meta name="claude:search" content="An interactive class lesson on basic cyber security for school students. Students test password strength, decide what to do in OTP, UPI and phishing scam situations, find what a social media post gives away, judge app permissions, score their own cyber hygiene and learn how to report cyber crime. Deep teal page with a shield diagram, like an interactive safety workshop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0f1f1e;--mute:#4f6261;--card:#eef6f5;--line:#d3e3e1;--hero:#063b38;--acc:#0f766e;--hot:#d9480f;--ok:#047857;--bad:#c81e1e;--okbg:#dcf5ea;--badbg:#fde6e3;--midbg:#fff1d6;--mid:#a15c00}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1716;--ink:#e6f2f0;--mute:#9db5b2;--card:#132523;--line:#25403d;--hero:#052a28;--acc:#5eead4;--hot:#ff8a5c;--ok:#34d399;--bad:#f87171;--okbg:#0f3127;--badbg:#3b1a18;--midbg:#3a2a0e;--mid:#fbbf24}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1716;--ink:#e6f2f0;--mute:#9db5b2;--card:#132523;--line:#25403d;--hero:#052a28;--acc:#5eead4;--hot:#ff8a5c;--ok:#34d399;--bad:#f87171;--okbg:#0f3127;--badbg:#3b1a18;--midbg:#3a2a0e;--mid:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,54px)}
+h2{font-size:clamp(27px,3.6vw,40px)}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--acc)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--card)}
+.lead{font-size:19px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* hero */
+.hero{background:var(--hero);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#cde6e2;font-size:19px}
+.hero .tag{display:inline-block;background:#ffffff1f;border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:18px}
+.hero .big{font-family:"Space Grotesk",sans-serif;font-size:22px;color:#fff;border-left:4px solid #ffb38a;padding:2px 0 2px 16px}
+.hero svg{width:100%;max-width:440px;justify-self:center;display:block}
+.hero svg a:hover path{filter:brightness(1.12)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav.scroll a:hover{background:var(--card)}
+
+/* goals */
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-radius:14px;overflow:hidden;margin-top:22px}
+.goals div{padding:20px;color:#0f1f1e}
+.goals b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px}
+.goals div:nth-child(1){background:#99f6e4}.goals div:nth-child(2){background:#fed7aa}.goals div:nth-child(3){background:#c7d2fe}
+@media(max-width:700px){.goals{grid-template-columns:minmax(0,1fr)}}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 30px;margin-top:26px}
+.who b{display:block;font-size:18px;color:var(--acc)}
+
+/* password */
+.pwin{width:100%;font:inherit;font-size:20px;padding:12px 14px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:ui-monospace,Consolas,monospace}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s,background .25s}
+.time{font-family:"Space Grotesk",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.tips{list-style:none;padding:0;margin:12px 0 0}
+.tips li{padding:5px 0 5px 28px;position:relative}
+.tips li::before{position:absolute;left:0;font-weight:700}
+.tips .y::before{content:"✓";color:var(--ok)}
+.tips .n::before{content:"✗";color:var(--bad)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 28px;margin-top:28px}
+.rules b{display:block;font-size:18px}
+.rules span{color:var(--mute)}
+
+/* scams */
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
+.sc{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sc .from{font-size:14px;font-weight:700;color:var(--mute)}
+.bubble{background:var(--card);border-radius:4px 16px 16px 16px;padding:12px 14px;font-size:16px}
+.alt .bubble{background:var(--card)}
+.sc .opts{display:grid;gap:8px}
+.sc .opts button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px}
+.sc .opts button.right{border-color:var(--ok);background:var(--okbg)}
+.sc .opts button.wrong{border-color:var(--bad);background:var(--badbg)}
+.sc .fb{font-size:15px;border-radius:10px;padding:10px 12px}
+.sc .fb.good{background:var(--okbg)}
+.sc .fb.badf{background:var(--badbg)}
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flags span{background:var(--badbg);color:var(--bad);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+
+/* footprint */
+.post{max-width:420px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.post header{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.av{width:38px;height:38px;border-radius:50%;background:#fb923c;flex:none}
+.post .pic{position:relative;background:linear-gradient(#bfe3ff,#e9f6ff);aspect-ratio:1}
+.post .pic svg{width:100%;height:100%;display:block}
+.hs{border:0;background:none;color:inherit;padding:2px 4px;border-radius:6px;font:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted 2px;text-underline-offset:4px}
+.hs.found{background:#fde68a;color:#0f1f1e;text-decoration:none}
+.pin{position:absolute;width:44px;height:44px;border-radius:50%;border:3px dashed #d9480f;background:#ffffff55;cursor:pointer}
+.pin.found{border-style:solid;background:#fde68a99}
+.post .cap{padding:10px 14px 14px;font-size:15px}
+.leaks{list-style:none;padding:0;margin:0}
+.leaks li{padding:10px 0;border-bottom:1px solid var(--line)}
+.leaks li b{display:block}
+.leaks li.hid{color:var(--mute)}
+
+/* permissions */
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.app{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.app h3{display:flex;align-items:center;gap:10px}
+.app h3 i{width:36px;height:36px;border-radius:10px;display:inline-block;flex:none}
+.perm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.perm button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.perm button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.perm button.ok{outline:3px solid var(--ok);outline-offset:1px}
+.perm button.badp{outline:3px solid var(--bad);outline-offset:1px}
+.wifi{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 28px;margin-top:30px}
+.wifi b{display:block;font-size:18px}
+.wifi span{color:var(--mute)}
+
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}
+.score{font-family:"Space Grotesk",sans-serif;font-size:clamp(56px,9vw,96px);font-weight:700;line-height:1;color:var(--acc)}
+.grade{font-size:22px;font-weight:700;margin-top:6px}
+
+/* help */
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;counter-reset:s}
+.steps li{counter-increment:s;padding:18px 18px 20px;border-left:3px solid var(--hot);background:var(--bg)}
+.steps li::before{content:counter(s);display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;font-weight:700;color:var(--hot);line-height:1}
+.steps b{display:block;margin:6px 0 2px}
+.helpline{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;background:var(--hero);color:#fff;border-radius:16px;padding:22px 24px;margin-top:24px}
+.helpline .n{font-family:"Space Grotesk",sans-serif;font-size:clamp(44px,7vw,72px);font-weight:700;line-height:1;color:#ffb38a}
+.helpline p{color:#cde6e2;margin:0}
+
+/* sentinels */
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px;padding:0;list-style:none}
+.proj li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.proj b{display:block}
+.proj span{font-size:15px;color:var(--mute)}
+.law{margin-top:22px;border-radius:14px;padding:16px 20px;background:var(--badbg)}
+.law b{color:var(--bad)}
+
+/* quiz */
+.qz{margin:0 0 18px;padding:0;border:0}
+.qz legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.qz label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;min-height:44px;cursor:pointer;background:var(--bg)}
+.qz input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.qz label.right{border-color:var(--ok);background:var(--okbg)}
+.qz label.wrong{border-color:var(--bad);background:var(--badbg)}
+.qz .why{font-size:15px;color:var(--mute);margin:6px 0 0}
+.qscore{position:sticky;bottom:12px;background:var(--hero);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;display:inline-block}
+dl.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 34px;margin:20px 0 0}
+dl.gl dt{font-weight:700;font-size:18px}
+dl.gl dd{margin:2px 0 0;color:var(--mute)}
+footer{background:var(--hero);color:#cde6e2}
+footer p{max-width:none;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Cyber Club lesson · Cyber Sentinels basics</span>
+      <h1>Cyber safety basics</h1>
+      <p>How people get hacked, scammed and tracked online, and the simple habits that stop most of it. Try each part yourself.</p>
+      <p class="big">Most cyber attacks don't break into computers. They trick people.</p>
+    </div>
+    <svg viewBox="0 0 400 420" role="img" aria-label="A shield made of six layers of protection: passwords, scams, privacy, devices, habits and getting help">
+      <defs><clipPath id="sh"><path d="M200 18 350 70v120c0 100-64 170-150 212C114 360 50 290 50 190V70z"/></clipPath></defs>
+      <path d="M200 30 362 86v116c0 104-68 178-162 222C106 380 38 306 38 202V86z" fill="#00000033"/>
+      <g clip-path="url(#sh)" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="19" fill="#0f1f1e" text-anchor="middle">
+        <a href="#passwords"><path d="M50 18h150v128H50z" fill="#99f6e4"/><text x="125" y="98">Passwords</text></a>
+        <a href="#scams"><path d="M200 18h150v128H200z" fill="#fed7aa"/><text x="275" y="98">Scams</text></a>
+        <a href="#privacy"><path d="M50 146h150v128H50z" fill="#c7d2fe"/><text x="125" y="216">Privacy</text></a>
+        <a href="#devices"><path d="M200 146h150v128H200z" fill="#fde68a"/><text x="275" y="216">Devices</text></a>
+        <a href="#habits"><path d="M50 274h150v140H50z" fill="#fecdd3"/><text x="140" y="316">Habits</text></a>
+        <a href="#help"><path d="M200 274h150v140H200z" fill="#bbf7d0"/><text x="256" y="316">Get help</text></a>
+      </g>
+      <path d="M200 18 350 70v120c0 100-64 170-150 212C114 360 50 290 50 190V70z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M200 18v384M50 146h300M50 274h300" stroke="#063b38" stroke-width="5"/>
+      <g transform="translate(200 210)"><circle r="34" fill="#063b38" stroke="#fff" stroke-width="5"/><rect x="-13" y="-4" width="26" height="20" rx="4" fill="#ffb38a"/><path d="M-8-4v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#ffb38a" stroke-width="5"/></g>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#what">What it is</a><a href="#passwords">Passwords</a><a href="#scams">Scams</a><a href="#privacy">Privacy</a><a href="#devices">Devices and Wi-Fi</a><a href="#habits">My habits</a><a href="#help">Get help</a><a href="#sentinels">Cyber Sentinels</a><a href="#check">Self-check</a><a href="#words">Key words</a>
+</nav>
+
+<section class="band" id="what">
+  <div class="wrap">
+    <h2>Cyber security means keeping three things safe</h2>
+    <p class="lead">Think about your board exam result. Cyber security protects it in three ways.</p>
+    <div class="goals">
+      <div><b>Secret</b>Only you, your parents and your school can see your marks. Nobody else.</div>
+      <div><b>Correct</b>Nobody can secretly change your marks from 62 to 26.</div>
+      <div><b>Available</b>The result website works on result day and doesn't crash or get blocked.</div>
+    </div>
+    <div class="who">
+      <div><b>Who attacks?</b>Mostly scammers who want money, accounts or personal data. Sometimes people you know, like a classmate who guessed your password.</div>
+      <div><b>What do they want?</b>Your money (UPI, bank), your accounts (Instagram, email, game IDs), your photos and personal details.</div>
+      <div><b>Their main weapon</b>Tricking you: fear ("account blocked"), greed ("you won"), urgency ("do it in 10 minutes") or trust ("I'm your uncle").</div>
+      <div><b>Your main weapon</b>Stop, think and check before you click, pay or share. Plus a few habits on this page.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="passwords">
+  <div class="wrap">
+    <h2>Passwords: long beats clever</h2>
+    <div class="two" style="margin-top:18px">
+      <div class="panel">
+        <label for="pw" style="font-weight:700;display:block;margin-bottom:8px">Type a made-up password to test it</label>
+        <input id="pw" class="pwin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="for example Rahul@123">
+        <p class="note" style="margin-top:6px">Never type a real password here. This page sends nothing anywhere, but it's a good habit.</p>
+        <div class="row" id="pwPre" style="margin-top:4px"></div>
+        <div class="meter"><i id="pwBar"></i></div>
+        <div class="note">A fast computer could guess it in about</div>
+        <div class="time" id="pwTime" aria-live="polite"></div>
+        <ul class="tips" id="pwTips"></ul>
+        <p class="note" style="margin-top:10px">Rough estimate for an attacker who tries 10 billion guesses a second.</p>
+      </div>
+      <div>
+        <p><strong>Why "Rahul@123" is weak:</strong> attackers don't guess randomly. They try names, birthdays, "123", "@" and common words first. "Name + @ + numbers" is the first pattern they try.</p>
+        <p><strong>Why "mango-river-blue-42" is strong:</strong> every extra character multiplies the guesses needed. Four random words are long, easy to remember, and very hard to guess.</p>
+        <div class="rules">
+          <div><b>One account, one password</b><span>If one site leaks your password, attackers try it on Instagram, email and everything else.</span></div>
+          <div><b>Turn on 2-step verification</b><span>Even if someone steals your password, they also need the code on your phone.</span></div>
+          <div><b>Never share an OTP</b><span>Not with bank staff, police, a "delivery boy" or a friend. A real bank never asks for it.</span></div>
+          <div><b>Lock your phone</b><span>Use a PIN or fingerprint, not a pattern anyone can copy from the smudge on your screen.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="scams">
+  <div class="wrap">
+    <h2>Scams: what would you do?</h2>
+    <p class="lead">These are the most common tricks in India right now. Choose an answer for each one.</p>
+    <div class="flags"><span>Urgency</span><span>Fear or a prize</span><span>Asks for OTP, PIN or password</span><span>Strange link</span><span>Unknown number</span><span>Asks you to pay first</span></div>
+    <div class="scen" id="scen"></div>
+    <p id="scScore" class="lead" style="margin-top:18px" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band alt" id="privacy">
+  <div class="wrap">
+    <h2>One post can tell a stranger a lot</h2>
+    <p class="lead">This is a made-up public post. Tap the underlined parts and the dashed circles to find 6 things it gives away.</p>
+    <div class="two" style="margin-top:18px">
+      <div class="post">
+        <header><span class="av"></span><div><b>riya_k_2008</b><br><span class="note">Public account</span></div></header>
+        <div class="pic">
+          <svg viewBox="0 0 400 400" aria-hidden="true">
+            <rect y="270" width="400" height="130" fill="#cbd5e1"/>
+            <rect x="250" y="120" width="110" height="150" fill="#94a3b8"/><rect x="262" y="132" width="86" height="34" fill="#0f766e"/>
+            <text x="305" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Inter,sans-serif">BUS STOP</text>
+            <circle cx="150" cy="130" r="42" fill="#f4c7a1"/><path d="M108 120q0-50 42-50t42 50q-10-26-42-26t-42 26z" fill="#3b2314"/>
+            <path d="M90 300q0-110 60-120t60 120z" fill="#e2e8f0"/><path d="M150 180l-14 40h28z" fill="#1e3a8a"/>
+            <rect x="160" y="220" width="40" height="26" rx="4" fill="#1e3a8a"/><text x="180" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Inter,sans-serif">SNS</text>
+            <rect x="96" y="300" width="108" height="100" fill="#1e3a8a"/>
+          </svg>
+          <button class="pin" data-k="badge" style="left:42%;top:52%" aria-label="School badge on the uniform"></button>
+          <button class="pin" data-k="stop" style="left:73%;top:30%" aria-label="Bus stop sign"></button>
+        </div>
+        <div class="cap"><b>riya_k_2008</b> <button class="hs" data-k="bday">Finally 17 today!</button> Same <button class="hs" data-k="time">7:15 bus every morning</button> lol. Love you <button class="hs" data-k="pet">Bruno</button>, best dog ever.<br><button class="hs" data-k="loc" style="margin-top:6px">Near City Bus Stand, Sector 4</button></div>
+      </div>
+      <div>
+        <h3 id="lkCount" aria-live="polite"></h3>
+        <ul class="leaks" id="leaks"></ul>
+        <p style="margin-top:16px"><strong>Safer version:</strong> a private account, no uniform or school name in photos, no live location, and posting trips after you're back home. Also, never use a pet's name or your birthday in a password.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="devices">
+  <div class="wrap">
+    <h2>Devices, apps and Wi-Fi</h2>
+    <p class="lead">Apps ask for permissions. Tap the permissions each app should <strong>not</strong> need, then press Check.</p>
+    <div class="apps" id="apps"></div>
+    <div class="wifi">
+      <div><b>Update your phone and apps</b><span>Updates fix security holes that attackers already know about. Turn on auto-update.</span></div>
+      <div><b>Install apps only from the Play Store or App Store</b><span>An APK file sent on WhatsApp, like "wedding-card.apk", can take over your phone and read your OTPs.</span></div>
+      <div><b>Free public Wi-Fi is for browsing only</b><span>No banking or logins on station or café Wi-Fi. Use mobile data for anything private.</span></div>
+      <div><b>The padlock isn't a guarantee</b><span>The lock next to a web address means the connection is private, not that the website is honest. Scam sites have padlocks too. Check the spelling of the address.</span></div>
+      <div><b>Back up your photos and files</b><span>If your phone is lost, stolen or locked by ransomware, a backup means you lose nothing.</span></div>
+      <div><b>Careful with unknown pen drives and QR codes</b><span>A found USB stick can carry malware. A QR code can open a fake site or a payment request.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="habits">
+  <div class="wrap">
+    <h2>How cyber-safe are you?</h2>
+    <p class="lead">Be honest. Tick only what you already do.</p>
+    <div class="two" style="margin-top:18px">
+      <ul class="chk" id="chk"></ul>
+      <div class="panel" style="position:sticky;top:80px">
+        <div class="score" id="hScore"></div>
+        <div class="grade" id="hGrade" aria-live="polite"></div>
+        <p id="hNext" style="margin-top:10px"></p>
+        <p class="note">Your ticks stay on this device only.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="help">
+  <div class="wrap">
+    <h2>If something goes wrong, act fast and tell someone</h2>
+    <p class="lead">Being scammed is not your fault. Hiding it is what makes it worse.</p>
+    <div class="helpline">
+      <div class="n">1930</div>
+      <p><strong style="color:#fff">National cyber crime helpline</strong><br>Call immediately if money is taken. The faster you call, the better the chance the money can be frozen. You can also report online at <strong style="color:#fff">cybercrime.gov.in</strong>.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Stop</b>Don't reply, pay more or click more. Don't delete the messages.</li>
+      <li><b>Tell an adult</b>A parent or teacher. Scammers count on you staying quiet.</li>
+      <li><b>Save evidence</b>Screenshots of chats, numbers, links and transaction IDs.</li>
+      <li><b>Report</b>Call 1930 or use cybercrime.gov.in. For money, also call your bank.</li>
+      <li><b>Secure accounts</b>Change passwords, log out of all devices, turn on 2-step verification.</li>
+    </ol>
+    <p style="margin-top:22px"><strong>If someone threatens to share your photos or chats:</strong> don't pay and don't send anything more. Save the evidence, tell a trusted adult and report it. Paying never makes them stop.</p>
+  </div>
+</section>
+
+<section class="band alt" id="sentinels">
+  <div class="wrap">
+    <h2>For the Cyber Sentinels group</h2>
+    <p class="lead">Project ideas from the Tech Fest guidelines that build on this lesson.</p>
+    <ul class="proj">
+      <li><b>Phishing detection and simulation demo</b><span>Show real-looking fake messages and teach classmates the warning signs, as in the Scams section.</span></li>
+      <li><b>Cyber hygiene toolkit</b><span>A checklist, poster and short guide for students and parents, built from the habits list.</span></li>
+      <li><b>Cyber safety survey and report</b><span>Survey your school: how many reuse passwords or have 2-step verification? Show the results as charts.</span></li>
+      <li><b>Safe internet awareness campaign</b><span>Posters, an assembly talk or short videos with the Digital Content Creators.</span></li>
+      <li><b>Incident response plan and mock drill</b><span>A step-by-step plan for what the school does if an account is hacked or a scam spreads, then practise it.</span></li>
+      <li><b>Digital asset register</b><span>A list of the school's computers, accounts and Wi-Fi, who uses each one, and how it's protected.</span></li>
+      <li><b>Privacy footprint mapping</b><span>Show, with made-up profiles, how much a public account reveals, as in the Privacy section.</span></li>
+      <li><b>School Wi-Fi and ICT lab security check</b><span>Check passwords, updates and antivirus, only with written permission from the principal.</span></li>
+    </ul>
+    <div class="law"><b>Only test what you are allowed to test.</b> Accessing someone else's account, phone or network without permission is a crime under India's IT Act 2000, even "just to see if it works". Real security testers always get written permission first.</div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="wrap">
+    <h2>Self-check</h2>
+    <p class="lead">Choose an answer to see if you're right and why.</p>
+    <form id="quiz" style="margin-top:20px;max-width:780px"></form>
+    <div class="qscore" id="qScore" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band alt" id="words">
+  <div class="wrap">
+    <h2>Key words in plain language</h2>
+    <dl class="gl" id="gloss"></dl>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap"><p>All names, profiles, numbers and messages on this page are made up for teaching. Helpline: 1930 · cybercrime.gov.in</p></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hot = window.claude && window.claude.hot;
+let st = {sc:{}, found:[], perm:{}, checked:{}, chk:[], quiz:{}};
+try { const s = JSON.parse(localStorage.getItem("cyberHabits") || "[]"); if (Array.isArray(s)) st.chk = s; } catch (e) {}
+const save = () => { if (hot) hot.snapshot(() => st); try { localStorage.setItem("cyberHabits", JSON.stringify(st.chk)); } catch (e) {} };
+
+/* ---------- passwords ---------- */
+const common = ["password","123456","12345678","123456789","qwerty","abc123","111111","iloveyou","admin","welcome","india","india123","password1","000000","1234567890"];
+function judge(p){
+  if (!p) return null;
+  const tips = [];
+  let pool = 0;
+  if (/[a-z]/.test(p)) pool += 26;
+  if (/[A-Z]/.test(p)) pool += 26;
+  if (/[0-9]/.test(p)) pool += 10;
+  if (/[^a-zA-Z0-9]/.test(p)) pool += 33;
+  let bits = p.length * Math.log2(Math.max(pool, 2)), why = "";
+  if (common.includes(p.toLowerCase())){ bits = 1; why = "It's on every list of common passwords."; }
+  else if (/^[A-Za-z]{2,12}[@#!$._-]?\d{1,4}[@#!$]?$/.test(p)){ bits = Math.min(bits, 26); why = "Name or word + symbol + a few numbers is the first pattern attackers try."; }
+  else if (/^\d+$/.test(p) && p.length <= 10){ bits = Math.min(bits, 30); why = "Only numbers. Often a birthday or phone number."; }
+  else if (/(.)\1{2,}/.test(p)){ bits *= 0.6; why = "Repeated characters make it easier to guess."; }
+  tips.push([p.length >= 12, p.length >= 12 ? "Long enough: " + p.length + " characters" : "Too short: " + p.length + " characters. Aim for 12 or more"]);
+  tips.push([!why, why || "No obvious pattern"]);
+  tips.push([pool > 36, pool > 36 ? "Mixes different kinds of characters" : "Uses only one or two kinds of characters"]);
+  const secs = Math.pow(2, bits) / 2 / 1e10;
+  return {bits, secs, tips};
+}
+function human(s){
+  if (s < 1) return "Instantly";
+  const u = [["seconds",60],["minutes",60],["hours",24],["days",365],["years",100],["centuries",1e9]];
+  let v = s;
+  for (const [n, k] of u){ if (v < k || n === "centuries") return (v >= 1e6 ? "Millions of " + n : Math.round(v) + " " + n); v /= k; }
+}
+function drawPw(){
+  const r = judge($("pw").value);
+  if (!r){ $("pwBar").style.width = "0"; $("pwTime").textContent = "Type something"; $("pwTips").innerHTML = ""; return; }
+  const pct = Math.max(4, Math.min(100, r.bits / 80 * 100));
+  const col = r.bits < 36 ? "var(--bad)" : r.bits < 60 ? "var(--mid)" : "var(--ok)";
+  $("pwBar").style.width = pct + "%"; $("pwBar").style.background = col;
+  $("pwTime").textContent = human(r.secs); $("pwTime").style.color = col;
+  $("pwTips").innerHTML = r.tips.map(([ok, t]) => '<li class="' + (ok ? "y" : "n") + '">' + esc(t) + "</li>").join("");
+}
+const pre = ["Rahul@123","password","19082008","Tr0ub4dor!","mango-river-blue-42"];
+$("pwPre").innerHTML = pre.map(p => '<button class="chip" type="button" data-pw="' + esc(p) + '">' + esc(p) + "</button>").join("");
+$("pwPre").addEventListener("click", e => { const b = e.target.closest("[data-pw]"); if (!b) return; $("pw").value = b.dataset.pw; drawPw(); });
+$("pw").addEventListener("input", drawPw);
+
+/* ---------- scams ---------- */
+const scams = [
+  {from:"Phone call · 'SBI customer care'", msg:"Your account will be blocked today because KYC is pending. We've sent an OTP. Tell it to me to verify, it takes one minute.",
+   o:["Share the OTP, the account is important","Hang up and call the number on the back of your card or in the official app"], a:1,
+   why:"An OTP is a key to your account. No bank, police or company ever asks for it. Fear plus urgency is the trick."},
+  {from:"UPI app notification", msg:"Request from cashback.offer@ybl: Receive ₹2,000 cashback. Enter your UPI PIN to receive.",
+   o:["Enter the PIN to get ₹2,000","Decline it. A PIN is only for sending money"], a:1,
+   why:"Entering your UPI PIN always sends money out of your account. You never need a PIN or a QR scan to receive money."},
+  {from:"WhatsApp · unknown number with your uncle's photo", msg:"Beta, I'm in hospital and my phone is broken. Send ₹5,000 to this number urgently. Don't tell anyone.",
+   o:["Send it quickly, it's family","Call your uncle on his usual number, or ask a parent, before doing anything"], a:1,
+   why:"Scammers copy photos, and can even fake voices with AI. Always check through a number you already know."},
+  {from:"Telegram · 'HR Team'", msg:"Part-time job! Earn ₹3,000 a day by liking YouTube videos. Pay ₹500 registration fee to start.",
+   o:["Pay ₹500, the job sounds easy","Ignore it. Real jobs don't ask you to pay to join"], a:1,
+   why:"This is a task scam. They pay small amounts at first to win your trust, then ask for bigger 'deposits' and disappear."},
+  {from:"Buyer on an online marketplace", msg:"I'll buy your old cycle for ₹3,000. Scan this QR code to receive the payment.",
+   o:["Scan the QR to get the money","Refuse. Ask them to send money to your UPI ID instead"], a:1,
+   why:"Scanning a QR code is how you pay, not how you receive. The QR opens a payment from your account."},
+  {from:"SMS · VM-INPOST", msg:"Your parcel is on hold due to an incomplete address. Update within 12 hours: indiapost-help.in/track",
+   o:["Open the link and update the address","Don't click. Check on the official India Post website or app"], a:1,
+   why:"This is phishing: a fake link that looks official and creates urgency. The real site is indiapost.gov.in, not a lookalike address."},
+  {from:"Online game chat · new friend", msg:"You're so good at this game! Which school do you go to? Send a selfie, I'll send you free diamonds.",
+   o:["Share, free diamonds sound great","Don't share personal details or photos with online-only friends"], a:1,
+   why:"Strangers online can pretend to be anyone. Your school, location and photos can be misused. Tell an adult if someone pushes."},
+  {from:"Email · Instagram Support", msg:"Someone tried to log in to your account. If it wasn't you, secure your account here within 24 hours.",
+   o:["Click the link and log in","Open the Instagram app yourself and check Security there"], a:1,
+   why:"Even if a warning is real, never log in through a link in a message. Go to the app or type the website yourself."}
+];
+function drawScams(){
+  $("scen").innerHTML = scams.map((s, i) => {
+    const pick = st.sc[i];
+    return '<div class="sc"><div class="from">' + esc(s.from) + '</div><div class="bubble">' + esc(s.msg) + '</div><div class="opts">' +
+      s.o.map((o, j) => '<button type="button" data-s="' + i + '" data-o="' + j + '" class="' + (pick === undefined ? "" : j === s.a ? "right" : j === pick ? "wrong" : "") + '">' + esc(o) + "</button>").join("") +
+      "</div>" + (pick === undefined ? "" : '<div class="fb ' + (pick === s.a ? "good" : "badf") + '"><b>' + (pick === s.a ? "Safe choice. " : "That's how people get scammed. ") + "</b>" + esc(s.why) + "</div>") + "</div>";
+  }).join("");
+  const done = Object.keys(st.sc).length, right = scams.filter((s, i) => st.sc[i] === s.a).length;
+  $("scScore").textContent = done ? right + " of " + done + " answered safely" + (done === scams.length ? ". Notice how almost every scam uses fear, a prize or urgency." : "") : "";
+}
+$("scen").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; st.sc[b.dataset.s] = +b.dataset.o; drawScams(); save(); });
+
+/* ---------- footprint ---------- */
+const leaks = [
+  ["badge","Your school","The badge on the uniform shows the school name. Now a stranger knows where to find you every day."],
+  ["stop","Where you wait","The bus stop sign shows a place you go to regularly."],
+  ["time","Your daily routine","'7:15 every morning' tells a stranger exactly when you'll be there."],
+  ["loc","Your area","The location tag narrows it down to your neighbourhood."],
+  ["bday","Your birthday and age","A date of birth is used in passwords, security questions and fake ID scams."],
+  ["pet","A likely password","Pet names are one of the most common passwords and security answers."]
+];
+function drawLeaks(){
+  document.querySelectorAll("[data-k]").forEach(el => el.classList.toggle("found", st.found.includes(el.dataset.k)));
+  $("lkCount").textContent = "Found " + st.found.length + " of " + leaks.length;
+  $("leaks").innerHTML = leaks.map(([k, t, d]) => st.found.includes(k) ? "<li><b>" + esc(t) + "</b>" + esc(d) + "</li>" : '<li class="hid"><b>Not found yet</b>Keep looking at the photo and the caption.</li>').join("");
+}
+document.querySelectorAll("[data-k]").forEach(el => el.addEventListener("click", () => {
+  if (!st.found.includes(el.dataset.k)) st.found.push(el.dataset.k); drawLeaks(); save();
+}));
+
+/* ---------- permissions ---------- */
+const apps = [
+  {n:"Torch light", c:"#fde047", p:[["Camera (flash)",1],["Contacts",0],["Location",0],["SMS",0],["Microphone",0]], why:"A torch only needs the camera flash. Asking for contacts, SMS or location is a big warning sign."},
+  {n:"Photo editor", c:"#f9a8d4", p:[["Photos",1],["Camera",1],["Contacts",0],["Call logs",0],["SMS",0]], why:"Photos and camera make sense. Contacts, call logs and SMS don't. SMS access can be used to read your OTPs."},
+  {n:"Calculator", c:"#93c5fd", p:[["Location",0],["Contacts",0],["Microphone",0],["Storage",0]], why:"A calculator needs nothing. Every one of these is suspicious, so uninstall it and use a trusted one."}
+];
+function drawApps(){
+  $("apps").innerHTML = apps.map((a, i) => {
+    const sel = st.perm[i] || [], chk = st.checked[i];
+    return '<div class="app"><h3><i style="background:' + a.c + '"></i>' + esc(a.n) + '</h3><div class="note">Asks for:</div><div class="perm">' +
+      a.p.map(([p, need], j) => {
+        const on = sel.includes(j), mark = chk ? (need ? (on ? "badp" : "ok") : (on ? "ok" : "badp")) : "";
+        return '<button type="button" data-a="' + i + '" data-p="' + j + '" aria-pressed="' + on + '" class="' + mark + '">' + esc(p) + "</button>";
+      }).join("") + '</div><button class="btn" type="button" data-c="' + i + '">Check</button>' +
+      (chk ? '<p style="margin:12px 0 0">' + esc(a.why) + '</p><p class="note" style="margin:4px 0 0">Green outline means you judged it right, red means think again.</p>' : "") + "</div>";
+  }).join("");
+}
+$("apps").addEventListener("click", e => {
+  const p = e.target.closest("[data-p]"), c = e.target.closest("[data-c]");
+  if (p){ const i = p.dataset.a, j = +p.dataset.p, s = st.perm[i] || (st.perm[i] = []); const k = s.indexOf(j); k < 0 ? s.push(j) : s.splice(k, 1); }
+  else if (c){ st.checked[c.dataset.c] = true; }
+  else return;
+  drawApps(); save();
+});
+
+/* ---------- habits ---------- */
+const habits = [
+  "My phone has a screen lock (PIN, password or fingerprint)",
+  "I use a different password for my important accounts",
+  "2-step verification is on for my email and Instagram/WhatsApp",
+  "I have never shared an OTP or UPI PIN with anyone",
+  "My social media accounts are private",
+  "I don't post my live location or school uniform",
+  "My phone and apps update automatically",
+  "I only install apps from the Play Store or App Store",
+  "I check links before clicking, and don't open unknown APK files",
+  "I'd tell a parent or teacher if I got scammed or threatened online"
+];
+function drawHabits(){
+  $("chk").innerHTML = habits.map((h, i) => '<li><label><input type="checkbox" data-h="' + i + '"' + (st.chk.includes(i) ? " checked" : "") + ">" + esc(h) + "</label></li>").join("");
+  const n = st.chk.length;
+  $("hScore").textContent = n + "/" + habits.length;
+  $("hGrade").textContent = n >= 9 ? "Cyber Sentinel level" : n >= 6 ? "Good, a few gaps to fix" : n >= 3 ? "At risk: start with the unticked ones" : "Easy target right now";
+  const next = habits.findIndex((h, i) => !st.chk.includes(i));
+  $("hNext").textContent = next < 0 ? "All done. Now teach someone at home." : "Fix this first: " + habits[next] + ".";
+}
+$("chk").addEventListener("change", e => {
+  const i = +e.target.dataset.h, k = st.chk.indexOf(i);
+  if (e.target.checked && k < 0) st.chk.push(i); else if (!e.target.checked && k >= 0) st.chk.splice(k, 1);
+  drawHabits(); save();
+});
+
+/* ---------- quiz ---------- */
+const quiz = [
+  ["Which password is the strongest?", ["Riya@2008","R1ya!","sunset-tiger-paper-91"], 2, "Length matters most. Four random words are long and hard to guess, and don't follow the name + year pattern."],
+  ["Someone calling from 'your bank' asks for an OTP. What do you do?", ["Share it if they know your name","Hang up. Banks never ask for OTPs","Share only half of it"], 1, "No real bank, police or company ever asks for an OTP. Knowing your name proves nothing."],
+  ["When do you need to enter your UPI PIN?", ["Only when sending money","To receive money","To check a cashback offer"], 0, "A PIN always sends money out. Anyone asking you to enter it to 'receive' is a scammer."],
+  ["A website shows a padlock next to its address. This means:", ["The site is safe and honest","The connection is private, but the site could still be fake","The government has checked it"], 1, "Scam sites can have padlocks too. Always check the spelling of the web address."],
+  ["Why is 2-step verification useful?", ["It makes the phone faster","A stolen password alone isn't enough to log in","It hides your profile"], 1, "The attacker would also need the code sent to your phone."],
+  ["What's the first thing to do if money is taken in a scam?", ["Wait a few days","Call 1930 straight away and tell an adult","Delete the chat"], 1, "The faster it's reported, the better the chance the money can be frozen. Keep the chat as evidence."],
+  ["A torch app asks to read your SMS. What should you think?", ["Normal for any app","Suspicious: it could read your OTPs","It needs it for the flash"], 1, "A torch needs only the flash. SMS access can be used to steal OTPs."],
+  ["A classmate wants to 'test' the school Wi-Fi by breaking into it. Is that OK?", ["Yes, if it's for learning","Only with written permission from the principal","Yes, if nobody finds out"], 1, "Accessing a network without permission is a crime under the IT Act, even for practice."]
+];
+function drawQuiz(){
+  $("quiz").innerHTML = quiz.map(([q, o, a, why], i) => {
+    const pick = st.quiz[i];
+    return '<fieldset class="qz"><legend>' + (i + 1) + ". " + esc(q) + "</legend>" + o.map((x, j) =>
+      '<label class="' + (pick === undefined ? "" : j === a ? "right" : j === pick ? "wrong" : "") + '"><input type="radio" name="q' + i + '" value="' + j + '"' + (pick === j ? " checked" : "") + ">" + esc(x) + "</label>").join("") +
+      (pick === undefined ? "" : '<p class="why">' + (pick === a ? "Correct. " : "Not quite. ") + esc(why) + "</p>") + "</fieldset>";
+  }).join("");
+  const done = Object.keys(st.quiz).length, right = quiz.filter((x, i) => st.quiz[i] === x[2]).length;
+  $("qScore").textContent = done ? right + " of " + done + " correct so far (" + quiz.length + " questions)" : quiz.length + " questions";
+}
+$("quiz").addEventListener("change", e => { const m = /^q(\d+)$/.exec(e.target.name); if (!m) return; st.quiz[m[1]] = +e.target.value; drawQuiz(); save(); });
+
+/* ---------- glossary ---------- */
+const gl = [
+  ["Phishing","A fake message, email or website made to look real, to steal your password, OTP or money."],
+  ["Vishing and smishing","Phishing by phone call (voice) and by SMS."],
+  ["OTP","One-time password: a short code sent to your phone that works once. It's a key, so never share it."],
+  ["2-step verification","Logging in needs your password plus a second thing, like a code on your phone."],
+  ["Malware","Harmful software, like viruses or spy apps, that steals data or damages your device."],
+  ["Ransomware","Malware that locks your files and demands money to unlock them."],
+  ["Social engineering","Tricking people instead of hacking computers, using fear, greed, urgency or trust."],
+  ["Digital footprint","Everything about you that's online: posts, photos, comments and tags. It's hard to erase."],
+  ["Encryption","Scrambling data so only the right person can read it. The padlock in a browser means the connection is encrypted."],
+  ["Deepfake","A fake video or voice made with AI to look or sound like a real person."],
+  ["Update or patch","A fix from the app maker that closes a security hole."],
+  ["Ethical hacking","Testing systems for weaknesses with written permission, so they can be fixed."]
+];
+$("gloss").innerHTML = gl.map(([t, d]) => "<div><dt>" + esc(t) + "</dt><dd>" + esc(d) + "</dd></div>").join("");
+
+function start(data){
+  if (data && typeof data === "object") for (const k of Object.keys(st)) if (data[k] !== undefined) st[k] = data[k];
+  drawPw(); drawScams(); drawLeaks(); drawApps(); drawHabits(); drawQuiz();
+}
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>

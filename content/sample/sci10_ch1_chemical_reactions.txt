@@ -1,0 +1,49 @@
+SAMPLE STUDY NOTES (written for the ShikshaSetu demo - replace with the school's approved textbook)
+Class 10 Science - Chapter 1: Chemical Reactions and Equations
+
+=== Page 1 ===
+Chemical reactions and how to recognise them
+
+A chemical reaction happens when substances change into new substances with different properties. We can recognise a chemical reaction from changes such as a change in state, a change in colour, the evolution of a gas, or a change in temperature.
+
+Example: When a magnesium ribbon is burnt in air, it burns with a dazzling white flame and changes into a white powder, magnesium oxide. Magnesium combines with oxygen from the air.
+
+=== Page 2 ===
+Chemical equations and balancing
+
+A word equation shows a reaction in words, for example: magnesium + oxygen -> magnesium oxide. A chemical equation uses symbols and formulae instead: Mg + O2 -> MgO.
+
+A balanced chemical equation has the same number of atoms of each element on both sides. Equations must be balanced because of the law of conservation of mass: mass can neither be created nor destroyed in a chemical reaction.
+
+Example of balancing: hydrogen burns in oxygen to form water. H2 + O2 -> H2O is not balanced because there are 2 oxygen atoms on the left and 1 on the right. Writing 2H2 + O2 -> 2H2O gives 4 hydrogen atoms and 2 oxygen atoms on each side, so it is balanced.
+
+Physical states are written in brackets: (s) solid, (l) liquid, (g) gas and (aq) aqueous, which means dissolved in water.
+
+=== Page 3 ===
+Types of chemical reactions
+
+Combination reaction: two or more substances combine to form a single product. Example: calcium oxide reacts with water to form calcium hydroxide (slaked lime): CaO + H2O -> Ca(OH)2.
+
+Decomposition reaction: a single substance breaks down into two or more simpler substances. Heat, light or electricity supplies the energy. Example: heating calcium carbonate gives calcium oxide and carbon dioxide: CaCO3 -> CaO + CO2. Silver chloride decomposes in sunlight: 2AgCl -> 2Ag + Cl2.
+
+Displacement reaction: a more reactive element displaces a less reactive element from its compound. Example: Fe + CuSO4 -> FeSO4 + Cu. Iron is more reactive than copper, so the blue copper sulphate solution turns pale green.
+
+Double displacement reaction: two compounds exchange ions. Example: Na2SO4 + BaCl2 -> BaSO4 + 2NaCl. Barium sulphate is insoluble and appears as a white precipitate.
+
+=== Page 4 ===
+Oxidation and reduction
+
+Oxidation is the gain of oxygen or the loss of hydrogen by a substance. Reduction is the loss of oxygen or the gain of hydrogen. When oxidation and reduction happen together, the reaction is called a redox reaction.
+
+Example: CuO + H2 -> Cu + H2O. Copper oxide loses oxygen, so it is reduced. Hydrogen gains oxygen to form water, so hydrogen is oxidised.
+
+Example: ZnO + C -> Zn + CO. Zinc oxide is reduced to zinc and carbon is oxidised to carbon monoxide.
+
+A substance that is oxidised itself and reduces another substance is called a reducing agent. A substance that gives oxygen or removes hydrogen is called an oxidising agent.
+
+=== Page 5 ===
+Corrosion and rancidity
+
+Corrosion is the slow eating away of a metal by air, moisture or chemicals. Rusting of iron is a common example. Iron rusts when it is exposed to both oxygen (air) and water (moisture), forming a brown flaky substance called rust. Rusting can be prevented by painting, oiling, greasing or galvanising iron, because these keep air and moisture away from the metal.
+
+Rancidity happens when fats and oils in food are oxidised, so the food smells and tastes bad. Rancidity can be slowed by keeping food in airtight containers, storing it in a refrigerator, adding antioxidants, or flushing packets of chips with nitrogen gas so that there is no oxygen in the packet.

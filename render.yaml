@@ -1,0 +1,23 @@
+# Render Blueprint for the API. This file only DESCRIBES the deployment; nothing is deployed
+# until someone with a Render account connects the repository (see docs/deployment.md).
+services:
+  - type: web
+    name: shikshasetu-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: JWT_SECRET
+        generateValue: true        # Render creates a strong random value
+      - key: DATABASE_URL
+        sync: false                # paste the Supabase Postgres URL (postgresql+psycopg://...)
+      - key: CORS_ORIGINS
+        sync: false                # the deployed frontend URL, e.g. https://shikshasetu.vercel.app
+      - key: GEMINI_API_KEYS
+        sync: false                # optional, comma-separated; extra keys are automatic fallbacks

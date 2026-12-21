@@ -1,0 +1,39 @@
+SAMPLE STUDY NOTES (written for the ShikshaSetu demo - replace with the school's approved textbook)
+Class 9 Mathematics - Chapter 2: Polynomials
+
+=== Page 1 ===
+Degree and types of polynomials
+
+A polynomial in one variable x is an expression made of terms of the form a x^n, where n is a whole number. For example, 5x^3 - 4x^2 + 7 is a polynomial. Expressions such as square root of x, 1/x or x^-2 are not polynomials, because the powers of x are not whole numbers.
+
+The degree of a polynomial is the highest power of the variable. The degree of 5x^3 - 4x^2 + 7 is 3. The number multiplying a power of x is its coefficient: in 3x^3 - 2x^2 + x the coefficient of x^2 is -2.
+
+A polynomial of degree 0 (a non-zero constant like 7) is a constant polynomial. Degree 1 is a linear polynomial, degree 2 is a quadratic polynomial and degree 3 is a cubic polynomial. The degree of the zero polynomial is not defined.
+
+=== Page 2 ===
+Zeroes of a polynomial
+
+The value of a polynomial p(x) at x = a is found by putting a in place of x. If p(x) = x^2 - 3x + 5, then p(2) = 4 - 6 + 5 = 3.
+
+A zero of a polynomial p(x) is a number a such that p(a) = 0. To find the zero of a linear polynomial, set it equal to zero and solve. For p(x) = 2x - 6, 2x - 6 = 0 gives x = 3. For p(x) = 3x + 2, the zero is x = -2/3.
+
+If a polynomial is written as a product of factors, each factor gives a zero. The zeroes of (x - 1)(x + 4) are 1 and -4.
+
+=== Page 3 ===
+Remainder theorem and factor theorem
+
+Remainder theorem: when a polynomial p(x) is divided by (x - a), the remainder is p(a). For example, when x^2 + 2x + 3 is divided by x - 1, the remainder is p(1) = 1 + 2 + 3 = 6. When x^3 + 1 is divided by x + 1, the remainder is p(-1) = -1 + 1 = 0.
+
+Factor theorem: (x - a) is a factor of p(x) if and only if p(a) = 0. So (x - 2) is a factor of p(x) exactly when p(2) = 0.
+
+Example: for which k is (x + 2) a factor of x^2 + kx + 6? Put x = -2: 4 - 2k + 6 = 0, so k = 5.
+
+=== Page 4 ===
+Algebraic identities
+
+An identity is true for every value of the variables. Important identities:
+(a + b)^2 = a^2 + 2ab + b^2
+(a - b)^2 = a^2 - 2ab + b^2
+(a + b)(a - b) = a^2 - b^2
+
+Identities make calculation and factorisation easier. Example: 103 x 97 = (100 + 3)(100 - 3) = 10000 - 9 = 9991. Example: x^2 - 16 = x^2 - 4^2 = (x - 4)(x + 4).

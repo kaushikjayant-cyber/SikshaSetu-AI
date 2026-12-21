@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+/* Design tokens taken from the Stitch project "ShikshaSetu AI Platform" (deep indigo + teal). */
+@theme {
+  /* Primary: deep indigo. brand-600 = #4338CA (Stitch primary), brand-100 = primary container. */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4338ca;
+  --color-brand-700: #3730a3;
+  --color-brand-800: #312e81;
+  --color-brand-900: #1e1b4b;
+
+  /* Accent: teal. accent-600 = #0D9488 (Stitch secondary), accent-100 = secondary container. */
+  --color-accent-50: #f0fdfa;
+  --color-accent-100: #ccfbf1;
+  --color-accent-200: #99f6e4;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #115e59;
+
+  /* Status (text on container), from Stitch. */
+  --color-success: #15803d;
+  --color-success-container: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-container: #fef3c7;
+  --color-danger: #ba1a1a;
+  --color-danger-container: #ffdad6;
+
+  /* Instrument Sans / Red Hat Text have no Devanagari glyphs, so Noto Sans Devanagari is the fallback for Hindi. */
+  --font-sans: "Instrument Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Red Hat Text", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 4px 6px -2px rgb(15 23 42 / 0.05), 0 12px 24px -6px rgb(67 56 202 / 0.12);
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    /* Always reserve the scrollbar's space so pages don't shift sideways between short and long routes. */
+    scrollbar-gutter: stable;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+    /* `clip` (not `hidden`) stops accidental sideways scrolling without creating a scroll container,
+       so position: sticky (sidebar, mobile header, landing header) keeps working. */
+    overflow-x: clip;
+  }
+
+  /* Headings keep inheriting colour (some sit on dark banners); pages set slate-900 explicitly. */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+
+  /* The ONE focus indicator for keyboard users. Elements that opt into their own Tailwind focus ring
+     (class contains "focus:ring" / "focus-visible:ring") are skipped, so the two never stack. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):where(:not([class*="focus:ring"], [class*="focus-visible:ring"])):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+
+  [hidden] { display: none !important; }
+}
+
+/* Soft dotted backdrop used behind hero/brand panels. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(67 56 202 / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Screen-reader-only text is absolutely positioned; pin it to the top-left so it can never widen the page. */
+.sr-only { left: 0; top: 0; }
+
+/* ---------------------------------------------------------------- dark mode
+   Toggled by the "dark" class on <html> (see src/theme.js and the boot script in index.html).
+   Instead of a dark: class on every element, the colour scales are remapped once:
+   - slate is inverted (page, cards, borders and text all follow),
+   - light tints (50-300) of the colour families become translucent tints, dark shades (700-900) become light,
+   - the few solid fills that carry white text keep their original colour (restored below). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface: #ffffff;
+  --heat-0: #e2e8f0;
+  --heat-1: #c7d2fe;
+  --heat-2: #818cf8;
+  --heat-3: #4f46e5;
+  --heat-4: #312e81;
+}
+
+html.dark {
+  color-scheme: dark;
+  --surface: #161616;
+  --heat-0: #262626;
+  --heat-1: #312e81;
+  --heat-2: #4338ca;
+  --heat-3: #6366f1;
+  --heat-4: #a5b4fc;
+
+  --color-slate-50: #0a0a0a;
+  --color-slate-100: #212121;
+  --color-slate-200: #2c2c2c;
+  --color-slate-300: #404040;
+  --color-slate-400: #6e6e6e;
+  --color-slate-500: #a3a3a3;
+  --color-slate-600: #bdbdbd;
+  --color-slate-700: #d4d4d4;
+  --color-slate-800: #e5e5e5;
+  --color-slate-900: #f5f5f5;
+  --color-slate-950: #000000;
+
+  --color-brand-50: color-mix(in oklab, #6366f1 12%, transparent);
+  --color-brand-100: color-mix(in oklab, #6366f1 18%, transparent);
+  --color-brand-200: color-mix(in oklab, #6366f1 28%, transparent);
+  --color-brand-300: color-mix(in oklab, #6366f1 40%, transparent);
+  --color-brand-700: #a5b4fc;
+  --color-brand-800: #c7d2fe;
+  --color-brand-900: #e0e7ff;
+  --color-accent-50: color-mix(in oklab, #14b8a6 12%, transparent);
+  --color-accent-100: color-mix(in oklab, #14b8a6 18%, transparent);
+  --color-accent-200: color-mix(in oklab, #14b8a6 28%, transparent);
+  --color-accent-300: color-mix(in oklab, #14b8a6 40%, transparent);
+  --color-accent-700: #5eead4;
+  --color-accent-800: #99f6e4;
+  --color-red-50: color-mix(in oklab, #ef4444 12%, transparent);
+  --color-red-100: color-mix(in oklab, #ef4444 18%, transparent);
+  --color-red-200: color-mix(in oklab, #ef4444 28%, transparent);
+  --color-red-300: color-mix(in oklab, #ef4444 40%, transparent);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-amber-50: color-mix(in oklab, #f59e0b 12%, transparent);
+  --color-amber-100: color-mix(in oklab, #f59e0b 18%, transparent);
+  --color-amber-200: color-mix(in oklab, #f59e0b 28%, transparent);
+  --color-amber-300: color-mix(in oklab, #f59e0b 40%, transparent);
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-green-50: color-mix(in oklab, #22c55e 12%, transparent);
+  --color-green-100: color-mix(in oklab, #22c55e 18%, transparent);
+  --color-green-200: color-mix(in oklab, #22c55e 28%, transparent);
+  --color-green-300: color-mix(in oklab, #22c55e 40%, transparent);
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-green-900: #dcfce7;
+  --color-emerald-50: color-mix(in oklab, #10b981 12%, transparent);
+  --color-emerald-100: color-mix(in oklab, #10b981 18%, transparent);
+  --color-emerald-200: color-mix(in oklab, #10b981 28%, transparent);
+  --color-emerald-300: color-mix(in oklab, #10b981 40%, transparent);
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-violet-50: color-mix(in oklab, #8b5cf6 12%, transparent);
+  --color-violet-100: color-mix(in oklab, #8b5cf6 18%, transparent);
+  --color-violet-200: color-mix(in oklab, #8b5cf6 28%, transparent);
+  --color-violet-300: color-mix(in oklab, #8b5cf6 40%, transparent);
+  --color-violet-700: #c4b5fd;
+
+  --tx-brand-600: #a5b4fc;
+  --tx-accent-600: #5eead4;
+  --tx-red-600: #fca5a5;
+  --tx-amber-600: #fcd34d;
+  --tx-green-600: #86efac;
+  --tx-emerald-600: #6ee7b7;
+  --tx-violet-600: #c4b5fd;
+  --tx-brand-500: #818cf8;
+  --hover-slate-50: #1e1e1e;
+
+  --color-success: #4ade80;
+  --color-success-container: rgb(34 197 94 / 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-container: rgb(245 158 11 / 0.16);
+  --color-danger: #f87171;
+  --color-danger-container: rgb(239 68 68 / 0.16);
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 12px 24px -6px rgb(0 0 0 / 0.45);
+  scrollbar-color: #404040 transparent;
+}
+html.dark ::-webkit-scrollbar-thumb { background-color: #404040; }
+
+/* Brand banners (indigo panels with white text) look the same in both themes: inside .theme-light the
+   light-theme colours come back, so their white buttons, bars and light text are not remapped. */
+html.dark .theme-light {
+  color-scheme: light;
+  --surface: #ffffff;
+  --color-slate-50: #f8fafc; --color-slate-100: #f1f5f9; --color-slate-200: #e2e8f0; --color-slate-300: #cbd5e1; --color-slate-400: #94a3b8; --color-slate-500: #64748b; --color-slate-600: #475569; --color-slate-700: #334155; --color-slate-800: #1e293b; --color-slate-900: #0f172a; --color-slate-950: #020617;
+  --color-brand-50: #eef2ff; --color-brand-100: #e0e7ff; --color-brand-200: #c7d2fe; --color-brand-300: #a5b4fc; --color-brand-700: #3730a3; --color-brand-800: #312e81; --color-brand-900: #1e1b4b;
+  --color-accent-50: #f0fdfa; --color-accent-100: #ccfbf1; --color-accent-200: #99f6e4; --color-accent-300: #5eead4; --color-accent-700: #0f766e; --color-accent-800: #115e59;
+  --color-red-50: #fef2f2; --color-red-100: #fee2e2; --color-red-200: #fecaca; --color-red-300: #fca5a5; --color-red-700: #b91c1c; --color-red-800: #991b1b; --color-red-900: #7f1d1d;
+  --color-amber-50: #fffbeb; --color-amber-100: #fef3c7; --color-amber-200: #fde68a; --color-amber-300: #fcd34d; --color-amber-700: #b45309; --color-amber-800: #92400e; --color-amber-900: #78350f;
+  --color-green-50: #f0fdf4; --color-green-100: #dcfce7; --color-green-200: #bbf7d0; --color-green-300: #86efac; --color-green-700: #15803d; --color-green-800: #166534; --color-green-900: #14532d;
+  --color-emerald-50: #ecfdf5; --color-emerald-100: #d1fae5; --color-emerald-200: #a7f3d0; --color-emerald-300: #6ee7b7; --color-emerald-700: #047857; --color-emerald-800: #065f46;
+  --color-violet-50: #f5f3ff; --color-violet-100: #ede9fe; --color-violet-200: #ddd6fe; --color-violet-300: #c4b5fd; --color-violet-700: #6d28d9;
+  --tx-brand-600: #4338ca; --tx-accent-600: #0d9488; --tx-red-600: #dc2626; --tx-amber-600: #d97706; --tx-green-600: #16a34a; --tx-emerald-600: #059669; --tx-violet-600: #7c3aed; --tx-brand-500: #6366f1; --hover-slate-50: #f8fafc;
+  --color-success: #15803d; --color-success-container: #dcfce7;
+  --color-warning: #b45309; --color-warning-container: #fef3c7;
+  --color-danger: #ba1a1a; --color-danger-container: #ffdad6;
+}
+html.dark ::-webkit-scrollbar-thumb:hover { background-color: #6e6e6e; }
+
+/* Same specificity as the utilities they replace, and later in the layer, so hover:/focus: variants still win. */
+@layer utilities {
+  :where(.dark) .bg-white, :where(.dark) .hover\:bg-white:hover, :where(.dark) .focus\:bg-white:focus,
+  :where(.dark) .after\:bg-white::after { background-color: var(--surface); }
+  :where(.dark) .bg-white\/90, :where(.dark) .bg-white\/85 { background-color: color-mix(in oklab, var(--surface) 88%, transparent); }
+  :where(.dark) .bg-white\/70 { background-color: color-mix(in oklab, var(--surface) 70%, transparent); }
+  :where(.dark) .to-white { --tw-gradient-to: var(--surface); }
+  :where(.dark) .via-white { --tw-gradient-via: var(--surface); }
+  :where(.dark) .ring-offset-white { --tw-ring-offset-color: var(--surface); }
+
+  /* Mid shades used as text get lighter; as fills they stay. */
+  :where(.dark) .text-brand-600, :where(.dark) .group:hover .group-hover\:text-brand-600, :where(.dark) .marker\:text-brand-600 *::marker { color: var(--tx-brand-600); }
+  :where(.dark) .text-accent-600, :where(.dark) .group:hover .group-hover\:text-accent-600, :where(.dark) .marker\:text-accent-600 *::marker { color: var(--tx-accent-600); }
+  :where(.dark) .text-red-600, :where(.dark) .group:hover .group-hover\:text-red-600, :where(.dark) .marker\:text-red-600 *::marker { color: var(--tx-red-600); }
+  :where(.dark) .text-amber-600, :where(.dark) .group:hover .group-hover\:text-amber-600, :where(.dark) .marker\:text-amber-600 *::marker { color: var(--tx-amber-600); }
+  :where(.dark) .text-green-600, :where(.dark) .group:hover .group-hover\:text-green-600, :where(.dark) .marker\:text-green-600 *::marker { color: var(--tx-green-600); }
+  :where(.dark) .text-emerald-600, :where(.dark) .group:hover .group-hover\:text-emerald-600, :where(.dark) .marker\:text-emerald-600 *::marker { color: var(--tx-emerald-600); }
+  :where(.dark) .text-violet-600, :where(.dark) .group:hover .group-hover\:text-violet-600, :where(.dark) .marker\:text-violet-600 *::marker { color: var(--tx-violet-600); }
+  :where(.dark) .text-brand-500, :where(.dark) .marker\:text-brand-500 *::marker { color: var(--tx-brand-500); }
+
+  /* Light text on the indigo banners keeps its light colour. */
+  :where(.dark) .text-brand-50, :where(.dark) .marker\:text-brand-50 *::marker { color: #eef2ff; }
+  :where(.dark) .text-brand-100 { color: #e0e7ff; }
+
+  :where(.dark) .hover\:bg-slate-50:hover { background-color: var(--hover-slate-50); }
+
+  /* Solid fills under white text keep their original colour. */
+  :where(.dark) .bg-brand-700, :where(.dark) .hover\:bg-brand-700:hover { background-color: #3730a3; }
+  :where(.dark) .hover\:bg-accent-700:hover { background-color: #0f766e; }
+  :where(.dark) .bg-green-700 { background-color: #15803d; }
+  :where(.dark) .hover\:bg-green-800:hover { background-color: #166534; }
+  :where(.dark) .hover\:bg-red-700:hover { background-color: #b91c1c; }
+  :where(.dark) .border-green-700 { border-color: #15803d; }
+  :where(.dark) .from-brand-700 { --tw-gradient-from: #3730a3; }
+  :where(.dark) .via-brand-700 { --tw-gradient-via: #3730a3; }
+  :where(.dark) .to-brand-700 { --tw-gradient-to: #3730a3; }
+  :where(.dark) .to-brand-800 { --tw-gradient-to: #312e81; }
+  :where(.dark) .to-brand-900 { --tw-gradient-to: #1e1b4b; }
+}

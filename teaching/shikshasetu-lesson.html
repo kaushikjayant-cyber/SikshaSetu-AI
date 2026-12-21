@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How ShikshaSetu works</title>
+<meta name="claude:search" content="A class lesson page that explains the ShikshaSetu AI learning platform to school students with no coding background. Students try a weak-topic calculator, an open-book AI tutor simulator and a step-through of how the app answers a click, then practise judge questions and a self-check quiz. Indigo hero with a four-step learning loop diagram, like an interactive textbook chapter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#16152b;--mute:#565671;--card:#f3f2fb;--line:#dddbee;--ind:#4338ca;--indt:#3730a3;--hero:#2b2677;--teal:#0f766e;--amber:#b45309;--red:#c81e1e;--green:#047857;--redbg:#fde8e8;--ambbg:#fdf0dc;--grnbg:#ddf5ea;--greybg:#ececf3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#100f1f;--ink:#ecebf8;--mute:#aaa9c6;--card:#1b1a33;--line:#302f52;--ind:#a5b4fc;--indt:#c7d2fe;--hero:#1c1852;--teal:#2dd4bf;--amber:#fbbf24;--red:#f87171;--green:#34d399;--redbg:#3a1820;--ambbg:#382a10;--grnbg:#10302a;--greybg:#24233d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#100f1f;--ink:#ecebf8;--mute:#aaa9c6;--card:#1b1a33;--line:#302f52;--ind:#a5b4fc;--indt:#c7d2fe;--hero:#1c1852;--teal:#2dd4bf;--amber:#fbbf24;--red:#f87171;--green:#34d399;--redbg:#3a1820;--ambbg:#382a10;--grnbg:#10302a;--greybg:#24233d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Text","Instrument Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,54px)}
+h2{font-size:clamp(28px,3.8vw,40px)}
+h3{font-size:20px;margin-top:0}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--ind)}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--card)}
+.lead{font-size:19px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--hero);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#d9d8f5;font-size:19px}
+.hero .tag{display:inline-block;background:#ffffff1f;color:#fff;border-radius:99px;padding:4px 14px;font-size:14px;margin-bottom:18px}
+.hero svg{width:100%;max-width:470px;justify-self:center;display:block}
+.hero svg a:hover circle{filter:brightness(1.08)}
+.hero .ask{margin-top:22px;border-left:4px solid #fbbf24;padding:4px 0 4px 16px;color:#fff;font-size:18px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+.scroll{overflow-x:auto}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav.scroll a:hover{background:var(--card)}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.alt .panel{background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:var(--bg)}
+.btn{background:var(--ind);color:var(--bg);border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ind);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* loop strip */
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:24px;border-radius:14px;overflow:hidden}
+.loop div{padding:18px 18px 20px;color:#16152b}
+.loop b{display:block;font-family:"Red Hat Text",sans-serif;font-size:21px;margin-bottom:4px}
+.loop div:nth-child(1){background:#fcd34d}.loop div:nth-child(2){background:#5eead4}.loop div:nth-child(3){background:#c7d2fe}.loop div:nth-child(4){background:#fecdd3}
+@media(max-width:700px){.loop{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* problem calc */
+.big{font-family:"Red Hat Text",sans-serif;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700;color:var(--ind)}
+label.sl{display:block;font-weight:600;margin:14px 0 4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ind)}
+.paper{display:flex;flex-wrap:wrap;gap:3px;margin-top:14px}
+.paper i{width:10px;height:13px;background:var(--line);border-radius:2px}
+
+/* stepper */
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .ctl{display:flex;align-items:center;gap:6px}
+.step .ctl button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700}
+.step output{width:2.4em;text-align:center;font-size:22px;font-weight:700}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:16px 0 6px}
+.dots span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;border:2px dashed var(--line);color:var(--mute)}
+.dots .ok{background:var(--green);border:0;color:#fff}
+.dots .no{background:var(--red);border:0;color:#fff}
+.verdict{border-radius:14px;padding:16px 18px;margin-top:14px}
+.verdict b{font-family:"Red Hat Text",sans-serif;font-size:26px;display:block;line-height:1.15}
+.v-needs{background:var(--redbg);color:var(--red)}
+.v-dev{background:var(--ambbg);color:var(--amber)}
+.v-sec{background:var(--grnbg);color:var(--green)}
+.v-none{background:var(--greybg);color:var(--mute)}
+.checks{list-style:none;padding:0;margin:12px 0 0}
+.checks li{padding:6px 0 6px 30px;position:relative}
+.checks li::before{position:absolute;left:0;top:6px;font-weight:700;width:22px;text-align:center}
+.checks .y::before{content:"✓";color:var(--green)}
+.checks .n::before{content:"✗";color:var(--red)}
+.checks .d::before{content:"→";color:var(--ind)}
+.meter{height:16px;background:var(--greybg);border-radius:99px;position:relative;margin:10px 0 4px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:99px}
+.meter s{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:40%}
+
+/* tutor */
+.qform{display:flex;gap:8px;flex-wrap:wrap}
+.qform input{flex:1 1 240px;font:inherit;font-size:16px;padding:10px 14px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pages{display:grid;gap:10px;margin-top:6px}
+.pg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);transition:opacity .2s}
+.pg.dim{opacity:.45}
+.pg.hit{border:2px solid var(--teal)}
+.pg header{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.pg p{font-size:15px;margin:6px 0 0;color:var(--mute)}
+.pg .bar{height:6px;background:var(--greybg);border-radius:9px;margin-top:8px;overflow:hidden}
+.pg .bar i{display:block;height:100%;background:var(--teal)}
+mark{background:#fde68a;color:#16152b;border-radius:3px;padding:0 2px}
+.ans{border-radius:14px;padding:16px 18px;margin-top:14px;background:var(--grnbg)}
+.ans.no{background:var(--redbg)}
+.ans .src{display:inline-block;margin-top:8px;background:var(--bg);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;color:var(--teal)}
+.flow3{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.flow3 span{background:var(--card);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600}
+.alt .flow3 span{background:var(--bg)}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.node{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--bg);transition:transform .2s,border-color .2s}
+.node svg{width:54px;height:54px;display:block;margin:0 auto 6px}
+.node b{display:block;font-size:16px}
+.node small{color:var(--mute);font-size:14px}
+.node.on{border-color:var(--ind);transform:translateY(-4px);box-shadow:0 8px 0 -2px var(--ind)}
+@media(max-width:620px){.pipe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.say{font-size:19px;min-height:3.4em;border-left:4px solid var(--ind);padding:4px 0 4px 14px}
+.say.bad{border-color:var(--red)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 32px;margin-top:28px}
+.cmp b{display:block;font-family:"Red Hat Text",sans-serif;font-size:19px}
+.cmp span{color:var(--mute);font-size:16px}
+
+/* safety */
+.claims{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.claims div{border-radius:14px;padding:18px 20px}
+.claims .yes{background:var(--grnbg)}
+.claims .no{background:var(--redbg)}
+.claims h3{margin-bottom:8px}
+.claims ul{margin:0;padding-left:20px}
+.claims li{margin:6px 0}
+@media(max-width:700px){.claims{grid-template-columns:minmax(0,1fr)}}
+.rules4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 32px}
+.rules4 b{display:block;font-size:18px;color:var(--ind)}
+
+/* present */
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0 30px;padding:0;list-style:none}
+.teams li{background:var(--bg);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.teams b{display:block}
+.teams span{font-size:15px;color:var(--mute)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:8px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px;list-style-position:outside;margin-left:18px}
+details p{padding:0 16px 14px 34px;margin:0;color:var(--mute)}
+details[open] summary{color:var(--ind)}
+
+/* quiz */
+.qz{margin:0 0 18px;padding:0;border:0}
+.qz legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.qz label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;min-height:44px;cursor:pointer;background:var(--bg)}
+.qz input{width:20px;height:20px;accent-color:var(--ind);flex:none}
+.qz label.right{border-color:var(--green);background:var(--grnbg)}
+.qz label.wrong{border-color:var(--red);background:var(--redbg)}
+.qz .why{font-size:15px;color:var(--mute);margin:6px 0 0}
+.score{position:sticky;bottom:12px;background:var(--hero);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;display:inline-block}
+
+dl.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 34px;margin:20px 0 0}
+dl.gl dt{font-weight:700;font-size:18px}
+dl.gl dd{margin:2px 0 0;color:var(--mute)}
+footer{background:var(--hero);color:#d9d8f5}
+footer p{max-width:none;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Class lesson · no coding needed</span>
+      <h1>How ShikshaSetu AI works</h1>
+      <p>An app that finds which topic each student is stuck on, explains it from the approved textbook, and helps the teacher fix it for the whole class.</p>
+      <p class="ask">By the end you should be able to explain the app in 60 seconds, show the demo, and answer a judge honestly.</p>
+    </div>
+    <svg viewBox="0 0 400 400" role="img" aria-label="The learning loop: Identify, Understand, Improve, Measure, with the teacher in control at the centre">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker></defs>
+      <circle cx="200" cy="200" r="130" fill="none" stroke="#ffffff22" stroke-width="2"/>
+      <g fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" marker-end="url(#ar)">
+        <path d="M261 85.2A130 130 0 0 1 314.8 139"/><path d="M314.8 261A130 130 0 0 1 261 314.8"/>
+        <path d="M139 314.8A130 130 0 0 1 85.2 261"/><path d="M85.2 139A130 130 0 0 1 139 85.2"/>
+      </g>
+      <text x="200" y="186" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Red Hat Text,sans-serif">Teacher</text>
+      <text x="200" y="208" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Red Hat Text,sans-serif">stays in</text>
+      <text x="200" y="230" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" font-family="Red Hat Text,sans-serif">control</text>
+      <g font-family="Red Hat Text,sans-serif" text-anchor="middle" fill="#16152b">
+        <a href="#gaps"><circle cx="200" cy="70" r="52" fill="#fcd34d"/><text x="200" y="68" font-size="18" font-weight="700">Identify</text><text x="200" y="88" font-size="13">weak topics</text></a>
+        <a href="#tutor"><circle cx="330" cy="200" r="52" fill="#5eead4"/><text x="330" y="198" font-size="17" font-weight="700">Understand</text><text x="330" y="218" font-size="13">AI tutor</text></a>
+        <a href="#loop"><circle cx="200" cy="330" r="52" fill="#c7d2fe"/><text x="200" y="328" font-size="18" font-weight="700">Improve</text><text x="200" y="348" font-size="13">practise</text></a>
+        <a href="#loop"><circle cx="70" cy="200" r="52" fill="#fecdd3"/><text x="70" y="198" font-size="18" font-weight="700">Measure</text><text x="70" y="218" font-size="13">check again</text></a>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#problem">The problem</a><a href="#gaps">Weak topics</a><a href="#tutor">AI tutor</a><a href="#inside">Inside the app</a><a href="#safety">Safety and honesty</a><a href="#present">Present</a><a href="#check">Self-check</a><a href="#words">Key words</a>
+</nav>
+
+<section class="band" id="problem">
+  <div class="wrap two">
+    <div>
+      <h2>A teacher can't see which topic each student is stuck on</h2>
+      <p>Marks tell you <em>how much</em> a student got wrong, not <em>what</em>. To find the weak topic, a teacher would have to sort every single answer by topic, for every student, after every quiz. Nobody has time for that, so students keep practising the wrong things.</p>
+      <p>Move the sliders to see the size of the job for <strong>one</strong> quiz.</p>
+    </div>
+    <div class="panel">
+      <label class="sl" for="pS">Students in the class: <span id="pSv"></span></label>
+      <input type="range" id="pS" min="10" max="60" value="40">
+      <label class="sl" for="pQ">Questions in the quiz: <span id="pQv"></span></label>
+      <input type="range" id="pQ" min="5" max="20" value="10">
+      <div class="big" id="pAns" style="margin-top:16px"></div>
+      <div id="pTxt" style="font-weight:600"></div>
+      <div class="paper" id="pPaper" aria-hidden="true"></div>
+      <p class="note" style="margin-top:10px">Assumes about 10 seconds to check one answer and note its topic.</p>
+    </div>
+  </div>
+  <div class="wrap" id="loop" style="margin-top:44px">
+    <h3>The app's answer is a loop that repeats every week</h3>
+    <div class="loop">
+      <div><b>Identify</b>Quiz answers are sorted by topic automatically. Weak topics get a label, with the evidence.</div>
+      <div><b>Understand</b>The AI tutor explains the topic using only the approved textbook, and gives the page.</div>
+      <div><b>Improve</b>The student practises that exact topic. The teacher plans help for class-wide gaps.</div>
+      <div><b>Measure</b>New answers come in and the labels update, so you can see if the help worked.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="gaps">
+  <div class="wrap">
+    <h2>Weak topics are found with simple maths, not magic</h2>
+    <p class="lead">This part uses fixed rules, not AI. That means every label can be explained with numbers anyone can check.</p>
+    <div class="two" style="margin-top:22px">
+      <div class="panel">
+        <h3>One student, one topic</h3>
+        <div class="row" style="margin-bottom:6px">
+          <button class="chip" data-p="6,2,3">Aarav: discriminant</button>
+          <button class="chip" data-p="5,1,1">One bad day</button>
+          <button class="chip" data-p="8,7,3">Secure topic</button>
+          <button class="chip" data-p="10,6,4">In between</button>
+        </div>
+        <div class="step"><span>Answers on this topic (last 10 only)</span><span class="ctl"><button data-k="n" data-d="-1" aria-label="Fewer answers">−</button><output id="gN"></output><button data-k="n" data-d="1" aria-label="More answers">+</button></span></div>
+        <div class="step"><span>Of those, correct</span><span class="ctl"><button data-k="c" data-d="-1" aria-label="Fewer correct">−</button><output id="gC"></output><button data-k="c" data-d="1" aria-label="More correct">+</button></span></div>
+        <div class="step"><span>Separate quizzes they came from</span><span class="ctl"><button data-k="q" data-d="-1" aria-label="Fewer quizzes">−</button><output id="gQ"></output><button data-k="q" data-d="1" aria-label="More quizzes">+</button></span></div>
+        <div class="dots" id="gDots" aria-hidden="true"></div>
+        <p class="note">Sample numbers. Aarav is a synthetic demo student.</p>
+      </div>
+      <div>
+        <div class="verdict" id="gV" aria-live="polite"></div>
+        <ul class="checks" id="gChecks"></ul>
+        <p style="margin-top:14px"><strong>Why "Not enough evidence yet"?</strong> Five answers from one quiz could just be one bad day. The app refuses to label a student until it has seen at least 5 answers from at least 2 quizzes. It's the same idea as sample size in statistics.</p>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:36px">
+      <div class="panel">
+        <h3>Whole class: is it a class-wide gap?</h3>
+        <div class="row" style="margin-bottom:6px">
+          <button class="chip" data-c="28,12">Class 10-A: discriminant</button>
+          <button class="chip" data-c="28,5">A few students</button>
+          <button class="chip" data-c="2,2">Too little data</button>
+        </div>
+        <div class="step"><span>Students with enough evidence</span><span class="ctl"><button data-k="e" data-d="-1" aria-label="Fewer students">−</button><output id="cE"></output><button data-k="e" data-d="1" aria-label="More students">+</button></span></div>
+        <div class="step"><span>Of those, labelled "Needs support"</span><span class="ctl"><button data-k="s" data-d="-1" aria-label="Fewer students needing support">−</button><output id="cS"></output><button data-k="s" data-d="1" aria-label="More students needing support">+</button></span></div>
+        <div class="meter" aria-hidden="true"><i id="cBar"></i><s></s></div>
+        <p class="note">The black line is the 40% mark.</p>
+      </div>
+      <div>
+        <div class="verdict" id="cV" aria-live="polite"></div>
+        <p style="margin-top:14px">When many students struggle with the same topic, the problem is probably how it was taught, not the students. So the app <strong>suggests</strong> a class activity, and the teacher decides: plan it, do it, or dismiss it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tutor">
+  <div class="wrap">
+    <h2>The AI tutor takes an open-book exam, every time</h2>
+    <div class="two">
+      <div>
+        <p>Chatbots like ChatGPT work by predicting the most likely next words. That makes them fluent, but they can also make things up and sound completely sure. This is called <strong>hallucination</strong>.</p>
+        <p>ShikshaSetu's tutor is only allowed to use the textbook pages the teacher uploaded. It must show the page it used, and if the pages don't cover the question, it has to say so.</p>
+      </div>
+      <div class="flow3" style="align-self:center"><span>1 · Find the matching pages</span><span>2 · Is the match good enough?</span><span>3 · Answer only from them, cite the page</span></div>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="panel">
+        <form class="qform" id="tForm">
+          <input id="tQ" type="text" autocomplete="off" aria-label="Your question" placeholder="Ask about quadratic equations">
+          <button class="btn" type="submit">Ask</button>
+        </form>
+        <div class="row" style="margin-top:10px" id="tPresets"></div>
+        <div id="tAns" aria-live="polite"></div>
+        <p class="note" style="margin-top:12px">This page copies the tutor's offline mode, which quotes the notes. With the AI key on, the real tutor writes the answer in its own words, still only from these pages.</p>
+      </div>
+      <div>
+        <h3>The approved notes: Chapter 1, Quadratic Equations</h3>
+        <div class="pages" id="tPages"></div>
+        <p class="note" style="margin-top:8px">Short versions of the sample notes written for the demo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="inside">
+  <div class="wrap">
+    <h2>Inside the app, it works like a restaurant</h2>
+    <p class="lead">Pick a situation, then press Next to follow one tap from the screen to the data and back.</p>
+    <div class="row" style="margin-top:16px" id="fScen"></div>
+    <div class="pipe" id="fPipe">
+      <div class="node"><svg viewBox="0 0 54 54" aria-hidden="true"><rect x="15" y="5" width="24" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="27" cy="43" r="2.5" fill="currentColor"/></svg><b>Frontend</b><small>the dining hall: what you see</small></div>
+      <div class="node"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M12 8h22l8 8v30H12z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 24h18M18 31h18M18 38h11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>API request</b><small>the order slip</small></div>
+      <div class="node"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M14 24a13 13 0 0 1 26 0v4H14z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 34h34M17 34v12h20V34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Backend</b><small>the kitchen: checks and cooks</small></div>
+      <div class="node"><svg viewBox="0 0 54 54" aria-hidden="true"><ellipse cx="27" cy="12" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 12v30c0 3.3 7.2 6 16 6s16-2.7 16-6V12M11 27c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>Database</b><small>the store-room register</small></div>
+    </div>
+    <div class="say" id="fSay" aria-live="polite"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="fBack">Back</button><button class="btn" id="fNext">Next</button><span class="note" id="fCount"></span></div>
+    <div class="cmp">
+      <div><b>Login token = event wristband</b><span>After you log in you get a wristband. Every request shows it, so the app knows who you are without asking for your password again.</span></div>
+      <div><b>Roles = the staff room</b><span>Students, teachers and admins can enter different rooms. A student can never open another student's marks or the teacher pages.</span></div>
+      <div><b>Answer key = locked exam paper</b><span>Correct answers never leave the server before you submit. For class assignments they stay hidden until the due date, so they can't be shared.</span></div>
+      <div><b>193 automated tests = pilot's checklist</b><span>Small programs that check the app every time it changes, including that every page needs a login and the right role.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="safety">
+  <div class="wrap">
+    <h2>Safety and honesty are part of the design</h2>
+    <div class="rules4" style="margin-top:20px">
+      <div><b>Synthetic data only</b>Every student in the demo is made up. No real child's marks are used or shown.</div>
+      <div><b>Kind, careful words</b>The app says "Needs support", never "weak student". It labels topics, not people, and makes no diagnosis.</div>
+      <div><b>The teacher decides</b>The app only suggests. AI-written quiz questions stay as drafts until a teacher approves them.</div>
+      <div><b>Secrets stay on the server</b>The AI key and passwords never reach the phone or browser, so nobody can copy them from the page.</div>
+    </div>
+    <h3 style="margin-top:40px;font-size:24px">Say only what you can prove</h3>
+    <div class="claims">
+      <div class="yes"><h3>We can say</h3><ul>
+        <li>193 automated tests pass, including one that checks every page needs a login and the right role.</li>
+        <li>On our test questions, the tutor answered 12 of 12 from the notes with the right page, and declined 6 of 6 that weren't in the notes (offline mode).</li>
+        <li>The weak-topic labels follow fixed rules that are shown inside the app.</li>
+      </ul></div>
+      <div class="no"><h3>We must not say</h3><ul>
+        <li>Any percentage for improved marks, accuracy or time saved. Nothing like that has been measured.</li>
+        <li>That it was tested with real students.</li>
+        <li>That it was tested with the live AI service or the school's textbook, or that it is already online for anyone to use.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="present">
+  <div class="wrap">
+    <h2>Present it and answer the judges</h2>
+    <p class="lead">Each team owns one part of the story and must be able to explain it without notes.</p>
+    <ul class="teams">
+      <li><b>Problem storytellers</b><span>Open with the sorting problem from the top of this page.</span></li>
+      <li><b>Student demo drivers</b><span>Log in as Aarav: dashboard, subjects, tutor, progress, practice.</span></li>
+      <li><b>Teacher demo drivers</b><span>Log in as teacher1: class overview, learning gaps, doubts, assignments.</span></li>
+      <li><b>Weak-topic explainers</b><span>Explain the rules, and why "Not enough evidence yet" exists.</span></li>
+      <li><b>AI tutor explainers</b><span>The open-book idea, the page citation, and the cricket question.</span></li>
+      <li><b>Safety and honesty</b><span>Roles, synthetic data, the teacher decides, what we can and can't claim.</span></li>
+      <li><b>Q&amp;A team</b><span>Practise every question below until the answers come naturally.</span></li>
+    </ul>
+    <h3 style="font-size:24px">Judge questions: answer out loud, then open to check</h3>
+    <div id="jq"></div>
+  </div>
+</section>
+
+<section class="band" id="check">
+  <div class="wrap">
+    <h2>Self-check: can you explain it?</h2>
+    <p class="lead">Choose an answer to see if you're right and why.</p>
+    <form id="quiz" style="margin-top:20px;max-width:780px"></form>
+    <div class="score" id="qScore" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band alt" id="words">
+  <div class="wrap">
+    <h2>Key words in plain language</h2>
+    <dl class="gl" id="gloss"></dl>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap"><p>All student names and numbers on this page are synthetic demo data. ShikshaSetu AI is a school hackathon project.</p></div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hot = window.claude && window.claude.hot;
+let st = {pS:40,pQ:10,n:6,c:2,q:3,e:28,s:12,q2:"",scen:0,step:0,quiz:{}};
+const save = () => { if (hot) hot.snapshot(() => st); };
+
+/* ---------- problem ---------- */
+function drawProblem(){
+  $("pS").value = st.pS; $("pQ").value = st.pQ;
+  $("pSv").textContent = st.pS; $("pQv").textContent = st.pQ;
+  const a = st.pS * st.pQ, m = Math.round(a * 10 / 60);
+  $("pAns").textContent = a + " answers";
+  $("pTxt").textContent = "to sort by topic: about " + m + " minutes of work, for one quiz.";
+  $("pPaper").innerHTML = "<i></i>".repeat(Math.min(a, 600));
+}
+["pS","pQ"].forEach(id => $(id).addEventListener("input", e => { st[id] = +e.target.value; drawProblem(); save(); }));
+
+/* ---------- gap rules ---------- */
+function clampAll(){
+  st.n = Math.max(0, Math.min(10, st.n));
+  st.c = Math.max(0, Math.min(st.n, st.c));
+  st.q = Math.max(st.n ? 1 : 0, Math.min(st.n, st.q));
+  st.e = Math.max(0, Math.min(60, st.e));
+  st.s = Math.max(0, Math.min(st.e, st.s));
+}
+function drawGap(){
+  clampAll();
+  $("gN").textContent = st.n; $("gC").textContent = st.c; $("gQ").textContent = st.q;
+  let d = "";
+  for (let i = 0; i < 10; i++) d += i < st.c ? '<span class="ok">✓</span>' : i < st.n ? '<span class="no">✗</span>' : '<span></span>';
+  $("gDots").innerHTML = d;
+  const okN = st.n >= 5, okQ = st.q >= 2, acc = st.n ? st.c / st.n : 0, pct = Math.round(acc * 100);
+  let cls, label, why;
+  if (!okN || !okQ){ cls = "v-none"; label = "Not enough evidence yet"; why = "The app won't guess. It waits for more answers."; }
+  else if (acc < 0.5){ cls = "v-needs"; label = "Needs support"; why = st.c + " of " + st.n + " correct = " + pct + "%, below 50%."; }
+  else if (acc < 0.75){ cls = "v-dev"; label = "Developing"; why = st.c + " of " + st.n + " correct = " + pct + "%, between 50% and 74%."; }
+  else { cls = "v-sec"; label = "Secure"; why = st.c + " of " + st.n + " correct = " + pct + "%, 75% or more."; }
+  $("gV").className = "verdict " + cls;
+  $("gV").innerHTML = "<b>" + label + "</b>" + why;
+  $("gChecks").innerHTML =
+    '<li class="' + (okN ? "y" : "n") + '">At least 5 answers? It has ' + st.n + '.</li>' +
+    '<li class="' + (okQ ? "y" : "n") + '">From at least 2 separate quizzes? It has ' + st.q + '.</li>' +
+    (okN && okQ ? '<li class="d">Accuracy ' + pct + '%. Below 50% needs support, 50 to 74% developing, 75% and up secure.</li>' : "");
+
+  $("cE").textContent = st.e; $("cS").textContent = st.s;
+  const share = st.e ? st.s / st.e : 0, sp = Math.round(share * 100), gap = st.e >= 3 && share >= 0.4;
+  $("cBar").style.width = sp + "%";
+  $("cV").className = "verdict " + (gap ? "v-needs" : st.e < 3 ? "v-none" : "v-sec");
+  $("cV").innerHTML = st.e < 3
+    ? "<b>Not enough evidence yet</b>Fewer than 3 students have enough answers, so the app can't call it a class-wide problem."
+    : gap ? "<b>Class-wide gap</b>" + st.s + " of " + st.e + " students = " + sp + "%, which is 40% or more. The app suggests a class activity."
+          : "<b>Not a class-wide gap</b>" + st.s + " of " + st.e + " students = " + sp + "%, under 40%. Those students get individual practice instead.";
+}
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  st[b.dataset.k] += +b.dataset.d; drawGap(); save();
+}));
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => {
+  [st.n, st.c, st.q] = b.dataset.p.split(",").map(Number); drawGap(); save();
+}));
+document.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => {
+  [st.e, st.s] = b.dataset.c.split(",").map(Number); drawGap(); save();
+}));
+
+/* ---------- tutor ---------- */
+const pages = [
+  {p:1, t:"Introduction to quadratic equations", x:"A quadratic equation can be written in the standard form ax² + bx + c = 0, where a is not equal to 0. The highest power of x is 2. A number is a root of the equation if it makes the left side equal to zero. A quadratic equation can have at most two roots."},
+  {p:2, t:"Solving by factorisation", x:"To solve by factorisation, split the middle term into two terms whose product is a times c and whose sum is b. Then use the zero product rule: if two factors multiply to zero, one of them is zero. For example, x² − 5x + 6 = 0 becomes (x − 2)(x − 3) = 0, so x = 2 or x = 3."},
+  {p:3, t:"Solving by completing the square", x:"When an equation does not factorise easily, solve it by completing the square. For x² + bx, add the square of half the coefficient of x to both sides. For example, x² + 6x = 7 becomes (x + 3)² = 16, so x = 1 or x = −7."},
+  {p:4, t:"The quadratic formula", x:"The roots of ax² + bx + c = 0 are given by the quadratic formula x = (−b ± √(b² − 4ac)) / 2a. The formula comes from completing the square, and it works for every quadratic equation, whether or not it can be factorised."},
+  {p:5, t:"Discriminant and the nature of roots", x:"The discriminant is D = b² − 4ac, the part under the square root in the quadratic formula. It tells you the nature of the roots without solving the equation. If D is greater than 0 there are two distinct real roots. If D equals 0 there are two equal real roots. If D is less than 0 there are no real roots."}
+];
+const stop = new Set("a an and are as at be by can could do does for from had has have how i if in into is it its me my of on or our should so tell than that the their them then there these they this to us was we what when where which who whom why will with would you your about explain mean means please".split(" "));
+const stem = w => w.length > 4 ? w.replace(/(ations?|ing|es|s|e)$/, "") : w;
+const terms = s => [...new Set((s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 2 && !stop.has(w)).map(stem))];
+const hit = (q, w) => q === w || (Math.min(q.length, w.length) >= 5 && (w.startsWith(q) || q.startsWith(w)));
+const presets = ["What is the discriminant and why does it matter?","How do I solve by factorisation?","How many roots can a quadratic equation have?","What is the quadratic formula?","Who won the cricket World Cup in 2011?","What is photosynthesis?"];
+$("tPresets").innerHTML = presets.map((q, i) => '<button class="chip" type="button" data-t="' + i + '">' + esc(q) + "</button>").join("");
+
+function score(q){
+  const qt = terms(q);
+  return pages.map(pg => {
+    const pt = terms(pg.t + " " + pg.x);
+    const m = qt.filter(a => pt.some(b => hit(a, b)));
+    return {pg, m, s: qt.length ? m.length / qt.length : 0};
+  });
+}
+function mark(text, m){
+  return esc(text).replace(/[A-Za-z0-9]+/g, w => m.some(a => hit(a, stem(w.toLowerCase()))) ? "<mark>" + w + "</mark>" : w);
+}
+function drawTutor(){
+  const q = st.q2.trim();
+  $("tQ").value = st.q2;
+  const res = q ? score(q) : pages.map(pg => ({pg, m: [], s: 0}));
+  const best = res.slice().sort((a, b) => b.s - a.s)[0];
+  const ok = q && best.m.length > 0 && best.s >= 0.5;
+  $("tPages").innerHTML = res.map(r => {
+    const used = ok && r.s >= 0.5 && r.m.length;
+    return '<div class="pg' + (q ? (used ? " hit" : " dim") : "") + '"><header><span>Page ' + r.pg.p + " · " + esc(r.pg.t) + "</span><span>" + (q ? Math.round(r.s * 100) + "% match" : "") + "</span></header>" +
+      "<p>" + mark(r.pg.x, r.m) + "</p>" + (q ? '<div class="bar"><i style="width:' + Math.round(r.s * 100) + '%"></i></div>' : "") + "</div>";
+  }).join("");
+  if (!q){ $("tAns").innerHTML = ""; return; }
+  if (!ok){
+    $("tAns").innerHTML = '<div class="ans no"><b>Tutor:</b> I couldn\'t find this in the approved notes for this chapter, so I won\'t guess. Please ask your teacher.<br><span class="note">No page matched well enough. A normal chatbot might answer anyway, right or wrong, with no page you can check.</span></div>';
+    return;
+  }
+  const sents = (best.pg.x.match(/[^.]+\./g) || [best.pg.x]).map(s => s.trim());
+  const ks = sents.map(s => best.m.filter(a => terms(s).some(b => hit(a, b))).length);
+  const top = ks.indexOf(Math.max(...ks));
+  const keep = sents.slice(top, top + 3);
+  $("tAns").innerHTML = '<div class="ans"><b>Tutor:</b> ' + esc(keep.join(" ")) + '<br><span class="src">Source: Chapter 1 notes, page ' + best.pg.p + "</span></div>";
+}
+$("tForm").addEventListener("submit", e => { e.preventDefault(); st.q2 = $("tQ").value; drawTutor(); save(); });
+$("tPresets").addEventListener("click", e => {
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  st.q2 = presets[+b.dataset.t]; drawTutor(); save();
+});
+
+/* ---------- inside the app ---------- */
+const scen = [
+  {name:"Aarav opens My progress", steps:[
+    [0,"Aarav taps My progress. The page writes an order slip that says 'progress for me' and attaches his wristband (login token)."],
+    [1,"The order slip travels over the internet to the backend."],
+    [2,"The kitchen checks the wristband: is it real, and is a student asking about himself? Yes, so carry on."],
+    [3,"It fetches Aarav's latest answers from the database, topic by topic."],
+    [2,"It applies the gap rules. Discriminant: 2 of 6 correct over 3 quizzes, so Needs support."],
+    [0,"The result goes back and the page draws it: the label, plus the evidence behind it."]]},
+  {name:"Aarav tries a teacher page", bad:true, steps:[
+    [0,"Aarav types the address of a teacher page and his phone sends the request with his wristband."],
+    [1,"The order slip reaches the backend."],
+    [2,"The wristband is real, but it says student. Teacher pages are the staff room, so the kitchen refuses (error 403, Forbidden)."],
+    [0,"The page shows 'not allowed'. Nothing was taken from the database. A test checks this for every teacher page."]]},
+  {name:"Someone with no login", bad:true, steps:[
+    [0,"A stranger tries to open the class list without logging in. Their request has no wristband."],
+    [1,"The order slip reaches the backend."],
+    [2,"No wristband, no entry. The kitchen refuses straight away (error 401, Not logged in)."],
+    [0,"They see the login page. Every page in the app is tested to make sure this happens."]]}
+];
+$("fScen").innerHTML = scen.map((s, i) => '<button class="chip" data-s="' + i + '">' + esc(s.name) + "</button>").join("");
+function drawFlow(){
+  const sc = scen[st.scen], [node, text] = sc.steps[st.step], last = st.step === sc.steps.length - 1;
+  document.querySelectorAll("#fScen .chip").forEach((b, i) => b.setAttribute("aria-pressed", i === st.scen));
+  document.querySelectorAll("#fPipe .node").forEach((n, i) => n.classList.toggle("on", i === node));
+  $("fSay").textContent = text;
+  $("fSay").classList.toggle("bad", !!sc.bad && last);
+  $("fBack").disabled = st.step === 0;
+  $("fNext").textContent = last ? "Start again" : "Next";
+  $("fCount").textContent = "Step " + (st.step + 1) + " of " + sc.steps.length;
+}
+$("fScen").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; st.scen = +b.dataset.s; st.step = 0; drawFlow(); save(); });
+$("fNext").addEventListener("click", () => { const n = scen[st.scen].steps.length; st.step = st.step === n - 1 ? 0 : st.step + 1; drawFlow(); save(); });
+$("fBack").addEventListener("click", () => { st.step = Math.max(0, st.step - 1); drawFlow(); save(); });
+
+/* ---------- judge questions ---------- */
+const jq = [
+  ["Is this real AI, or just rules?","Both, on purpose. The weak-topic labels use fixed rules so every label can be explained with numbers. AI is used where it helps: the tutor's answers and drafting practice questions, which a teacher must approve."],
+  ["What if the AI makes things up?","The tutor may only use the approved textbook pages, it shows the page it used, and it says so when the pages don't cover a question. On our test set it answered 12 of 12 with the right page and declined 6 of 6 out-of-syllabus questions (offline mode)."],
+  ["Did you test it with real students?","No. All the students in the demo are synthetic. Testing with a real class is our next step."],
+  ["How much does it improve marks?","We haven't measured that yet, so we don't claim a number. A pilot with a real class would be the way to find out."],
+  ["Why 50% and 75%?","They are simple, clear cut-offs that anyone can understand and check. They are kept in one place in the code, so they can be adjusted after a pilot."],
+  ["What happens if the internet or the AI service is down?","The tutor falls back to an offline mode that finds the matching pages itself and quotes them, still with page numbers."],
+  ["Can a student see someone else's marks, or the answer key?","No. Every request carries a login token, the server checks the role, and an automated test tries every page to make sure. Answer keys stay on the server, and for assignments they stay hidden until the due date."],
+  ["Doesn't this replace the teacher?","No. The app only suggests. The teacher sees the evidence and decides what to do, and AI-written questions need a teacher's approval."],
+  ["Does it work in Hindi?","With the AI key switched on, the tutor can answer in Hindi. A full Hindi interface is one of our next steps."],
+  ["Who built it, and what did your team do?","Be honest and specific: say who wrote the code and what your team did, such as testing, designing the demo story and presenting. Agree on this answer with your mentor before the day."]
+];
+$("jq").innerHTML = jq.map(([q, a]) => "<details><summary>" + esc(q) + "</summary><p>" + esc(a) + "</p></details>").join("");
+
+/* ---------- self-check ---------- */
+const quiz = [
+  ["Aarav got 4 of 5 discriminant questions right, all in one quiz. What label does he get?", ["Secure","Developing","Not enough evidence yet"], 2, "He has 5 answers, but they come from only 1 quiz. The rule needs at least 2 separate quizzes."],
+  ["Why does the tutor show a page number with its answer?", ["To look more professional","So anyone can check the answer against the textbook","Because the AI needs it to work"], 1, "The page lets a student or teacher check the answer for themselves."],
+  ["A student asks the tutor something that isn't in the notes. What should it do?", ["Answer from the internet","Make its best guess","Say it can't find it in the approved notes"], 2, "Saying 'I don't know' is safer than an answer nobody can check."],
+  ["Which part of the app uses fixed rules instead of AI?", ["The weak-topic labels","The tutor's answers in its own words","Drafting new quiz questions"], 0, "The labels come from simple percentages, so they can always be explained."],
+  ["12 of 28 students need support on a topic. Is it a class-wide gap?", ["Yes, 43% is 40% or more","No, it has to be more than half","Only if the teacher says so"], 0, "12 ÷ 28 is about 43%, and at least 3 students have enough evidence, so it counts. The teacher still decides what to do about it."],
+  ["A judge asks: 'How much did marks improve?' What's the best answer?", ["About 30%","We haven't measured that yet; a pilot with a real class is the next step","It depends on the student"], 1, "Never make up a number. Say what was measured and what wasn't."],
+  ["What does the login token do?", ["Stores your marks","Works like a wristband that shows who you are and which rooms you can enter","Makes the app faster"], 1, "Every request carries it, and the server checks it before doing anything."]
+];
+function drawQuiz(){
+  $("quiz").innerHTML = quiz.map(([q, opts, ans, why], i) => {
+    const pick = st.quiz[i];
+    return '<fieldset class="qz"><legend>' + (i + 1) + ". " + esc(q) + "</legend>" + opts.map((o, j) => {
+      const c = pick === undefined ? "" : j === ans ? "right" : j === pick ? "wrong" : "";
+      return '<label class="' + c + '"><input type="radio" name="q' + i + '" value="' + j + '"' + (pick === j ? " checked" : "") + ">" + esc(o) + "</label>";
+    }).join("") + (pick === undefined ? "" : '<p class="why">' + (pick === ans ? "Correct. " : "Not quite. ") + esc(why) + "</p>") + "</fieldset>";
+  }).join("");
+  const done = Object.keys(st.quiz).length, right = quiz.filter((x, i) => st.quiz[i] === x[2]).length;
+  $("qScore").textContent = done ? right + " of " + done + " correct so far (" + quiz.length + " questions)" : quiz.length + " questions";
+}
+$("quiz").addEventListener("change", e => {
+  const m = /^q(\d+)$/.exec(e.target.name); if (!m) return;
+  st.quiz[m[1]] = +e.target.value; drawQuiz(); save();
+});
+
+/* ---------- glossary ---------- */
+const gl = [
+  ["Frontend","The part of the app you see and tap on your phone or computer."],
+  ["Backend","The program on a server that checks permissions, applies the rules and fetches data."],
+  ["Database","Where all the data is stored in tables: users, quizzes, answers, materials."],
+  ["API","The agreed way the frontend and backend send requests and replies to each other, like order slips."],
+  ["Login token","A digital pass you get after logging in. Every request shows it."],
+  ["Role","Student, teacher or admin. It decides what you're allowed to see and do."],
+  ["Rule (algorithm)","Fixed steps that always give the same answer for the same input, like 'below 50% means needs support'."],
+  ["AI language model","A program trained on huge amounts of text that writes by predicting the next words."],
+  ["Hallucination","When an AI states something false as if it were true."],
+  ["Retrieval","Finding the most relevant pages first, so the AI answers from them instead of from memory."],
+  ["Citation","Showing where the answer came from, so it can be checked."],
+  ["Synthetic data","Made-up but realistic data, used so no real person's information is exposed."],
+  ["Automated test","A small program that checks the app works correctly, run after every change."],
+  ["Privacy","Keeping each person's information visible only to the people who should see it."]
+];
+$("gloss").innerHTML = gl.map(([t, d]) => "<div><dt>" + esc(t) + "</dt><dd>" + esc(d) + "</dd></div>").join("");
+
+function start(data){
+  if (data && typeof data === "object") st = Object.assign(st, data, {quiz: Object.assign({}, data.quiz || {})});
+  drawProblem(); drawGap(); drawTutor(); drawFlow(); drawQuiz();
+}
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>
