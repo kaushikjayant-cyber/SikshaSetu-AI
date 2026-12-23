@@ -32,7 +32,7 @@
 
 ## Claims you may make (all measured in `pytest`)
 - Tutor test set: 12 of 12 in-material questions answered with the right page cited; 6 of 6 out-of-material questions declined (offline mode).
-- 298 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
+- 300 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
 ## Claims you must NOT make
 - Any accuracy, learning-improvement or time-saving percentage. Nothing like that has been measured.
 - That it was tested with real students, or with live Gemini, or deployed.

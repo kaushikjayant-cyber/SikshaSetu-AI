@@ -39,8 +39,12 @@ Put one or several keys in `backend/.env`: `GEMINI_API_KEYS=key1,key2,key3` (a s
 - If **every** key fails, the tutor still answers from the approved notes (labelled "the AI service is busy") instead of showing an error.
   AI question drafting shows a clear message and teachers can still add questions by hand.
 - **Free-tier quotas are per model** (we measured 20 chat requests per day per model on the free tier). So `GEMINI_CHAT_MODEL` may list
-  several models, comma-separated (default `gemini-flash-latest,gemini-2.5-flash`). Each model is tried with every key before the next model.
-  A key that is out of quota for one model rests only for that model (using Google's own retry delay, up to an hour).
+  several models, comma-separated (default `gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash`). Each model is tried with every
+  ready key before the next model. A key that is out of quota for one model rests only for that model (using Google's own retry delay, up to an hour).
+- **Speed.** Flash-Lite is first because it answered in 1–4 s on every key we tested (Dec 2026), while `gemini-flash-latest` was overloaded:
+  one key hung for 45 s and the others returned 503, which made the tutor take 50+ s. Now the tutor waits at most 15 s per model and key,
+  keys that are resting are skipped (one last try only when every key rests), and one connection to Google is reused.
+  If a model is slow again, change the order in `GEMINI_CHAT_MODEL` and restart the backend.
 - Teachers can check health at `GET /teacher/ai-status` (shows "Key 1: ready / limited / resting" with the reason per model, never the keys).
 - **After adding keys for the first time run `.\.venv\Scripts\python -m scripts.reindex`** once, so notes uploaded earlier get Gemini
   embeddings. (Until then the tutor still works, using keyword search.) Restart the server after editing `.env`.

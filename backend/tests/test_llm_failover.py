@@ -94,14 +94,24 @@ def test_all_keys_failing_raises_unavailable_without_leaking_keys(fake):
     assert "secret" not in str(llm.key_status())
 
 
-def test_resting_keys_are_still_tried_as_last_resort(fake):
+def test_resting_keys_get_one_last_try(fake):
     calls = fake(["k1", "k2"], {"k1": 429, "k2": 429})
     with pytest.raises(llm.LLMUnavailable):
         llm.generate("s", "p")
     calls.clear()
     with pytest.raises(llm.LLMUnavailable):
         llm.generate("s", "p")
-    assert len(calls) == 2          # we do not give up just because both are resting
+    assert len(calls) == 1          # we do not give up just because both rest, but one try is enough
+
+
+def test_model_that_is_down_is_skipped_on_the_next_question(fake):
+    """An overloaded first model must not slow down every question: once all its keys rest, go straight on."""
+    calls = fake(["k1", "k2"], {"k1": {"m1": 503, "m2": 200}, "k2": {"m1": 503, "m2": 200}}, models="m1,m2")
+    llm.generate("s", "p")
+    assert calls == ["k1", "k2", "k1"]
+    calls.clear()
+    llm.generate("s", "p")
+    assert calls == ["k1", "k1"]    # one last try on m1 (soonest key), then m2: no call per resting key
 
 
 def test_genuine_bad_request_does_not_burn_other_keys(fake):

@@ -71,14 +71,27 @@ def test_gemini_path_handles_not_in_material_and_citations(client, auth, monkeyp
     monkeypatch.setattr(llm, "embed", lambda texts, document=True: [llm._local_embed(t) for t in texts])
     monkeypatch.setattr(rag, "MIN_SCORE", {"local-hash-v1": 0.10})
 
-    monkeypatch.setattr(llm, "generate", lambda system, prompt, json_mode=False: "D = b^2 - 4ac [p.5]")
+    monkeypatch.setattr(llm, "generate", lambda system, prompt, json_mode=False, timeout=None: "D = b^2 - 4ac [p.5]")
     ok = ask(client, auth, 1, "What is the discriminant?").json()
     assert ok["grounded"] and ok["mode"] == "gemini" and "[p.5]" in ok["answer"]
     assert {s["page"] for s in ok["sources"]} == {5}
 
-    monkeypatch.setattr(llm, "generate", lambda system, prompt, json_mode=False: "NOT_IN_MATERIAL")
+    monkeypatch.setattr(llm, "generate", lambda system, prompt, json_mode=False, timeout=None: "NOT_IN_MATERIAL")
     no = ask(client, auth, 1, "What is the discriminant?").json()
     assert no["grounded"] is False and no["sources"] == []
+
+
+def test_passage_number_citations_become_page_citations(client, auth, monkeypatch):
+    """A model that cites "[1]" (the first passage) must still give the student page chips."""
+    monkeypatch.setattr(llm, "gemini_enabled", lambda: True)
+    monkeypatch.setattr(llm, "embed_tag", lambda: "local-hash-v1")
+    monkeypatch.setattr(llm, "embed", lambda texts, document=True: [llm._local_embed(t) for t in texts])
+    monkeypatch.setattr(rag, "MIN_SCORE", {"local-hash-v1": 0.10})
+    monkeypatch.setattr(llm, "generate", lambda *a, **k: "D = b^2 - 4ac [1]. See also [Passage 9].")
+    d = ask(client, auth, 1, "What is the discriminant?").json()
+    assert "[1]" not in d["answer"] and "[p.5]" in d["answer"]
+    assert "[Passage 9]" in d["answer"]          # no such passage: left alone, never a made-up page
+    assert {s["page"] for s in d["sources"]} == {5}
 
 
 def test_ingest_chunks_keep_page_numbers(client):

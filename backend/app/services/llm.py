@@ -91,8 +91,12 @@ def key_status() -> list[dict]:
     return out
 
 
+# One client for the whole process, so the connection to Google is reused (no new TLS handshake per call).
+_http = httpx.Client(timeout=httpx.Timeout(45, connect=5))
+
+
 def _client() -> httpx.Client:
-    return httpx.Client(timeout=45)
+    return _http
 
 
 def _retry_after(resp: httpx.Response) -> float:
@@ -114,45 +118,52 @@ def _is_bad_key(resp: httpx.Response) -> bool:
                                          or "API key expired" in resp.text)
 
 
-def _post(path: str, body: dict, scope: str = "") -> httpx.Response:
-    """POST to Gemini, trying each key in turn. Returns the first good response.
+def _post(path: str, body: dict, scope: str = "", timeout: float | None = None) -> httpx.Response:
+    """POST to Gemini, trying each ready key in turn. Returns the first good response.
 
     * 429 / 5xx / timeouts / network errors -> that key rests briefly, try the next key.
     * invalid / rejected key (400-invalid, 401, 403)  -> that key rests for an hour, try the next key.
     * 404 (this model is not available to this key's project) -> that key rests for an hour for this model.
     * any other 4xx (a bad request) would fail on every key, so it is raised immediately.
+    * resting keys are skipped while any key is ready; if all are resting, only the one that recovers
+      soonest gets a last try (so a model that is down costs one call, not one call per key).
     * all keys failing -> LLMUnavailable (callers fall back to offline mode).
     """
-    keys = _ordered_keys(scope)
-    if not keys:
+    if not _keys():
         raise LLMUnavailable("AI features need a GEMINI_API_KEY on the server.")
+    now = time.monotonic()
+    keys = _ordered_keys(scope)
+    with _lock:
+        ready = [k for k in keys if _cooldown_until.get((scope, k), 0) <= now]
+    keys = ready or keys[:1]
     failures: list[str] = []
-    with _client() as client:
-        for key in keys:
-            try:
-                r = client.post(f"{API}/{path}", headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-                                json=body)
-            except httpx.HTTPError:
-                _rest(key, RATE_LIMIT_COOLDOWN, "network error", scope)
-                failures.append("network error")
-                continue
-            if r.status_code < 400:
-                _recover(key, scope)
-                return r
-            if r.status_code == 429:
-                _rest(key, _retry_after(r), "rate limited", scope)
-                failures.append("rate limited")
-            elif r.status_code >= 500:
-                _rest(key, RATE_LIMIT_COOLDOWN, f"server error {r.status_code}", scope)
-                failures.append(f"server error {r.status_code}")
-            elif _is_bad_key(r):
-                _rest(key, INVALID_KEY_COOLDOWN, "key rejected", scope)
-                failures.append("key rejected")
-            elif r.status_code == 404:
-                _rest(key, INVALID_KEY_COOLDOWN, "model not available", scope)
-                failures.append("model not available")
-            else:
-                r.raise_for_status()   # a genuine bad request: switching keys will not help
+    client = _client()
+    extra = {"timeout": httpx.Timeout(timeout, connect=5)} if timeout else {}
+    for key in keys:
+        try:
+            r = client.post(f"{API}/{path}", headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                            json=body, **extra)
+        except httpx.HTTPError:
+            _rest(key, RATE_LIMIT_COOLDOWN, "network error", scope)
+            failures.append("network error")
+            continue
+        if r.status_code < 400:
+            _recover(key, scope)
+            return r
+        if r.status_code == 429:
+            _rest(key, _retry_after(r), "rate limited", scope)
+            failures.append("rate limited")
+        elif r.status_code >= 500:
+            _rest(key, RATE_LIMIT_COOLDOWN, f"server error {r.status_code}", scope)
+            failures.append(f"server error {r.status_code}")
+        elif _is_bad_key(r):
+            _rest(key, INVALID_KEY_COOLDOWN, "key rejected", scope)
+            failures.append("key rejected")
+        elif r.status_code == 404:
+            _rest(key, INVALID_KEY_COOLDOWN, "model not available", scope)
+            failures.append("model not available")
+        else:
+            r.raise_for_status()   # a genuine bad request: switching keys will not help
     raise LLMUnavailable(f"The AI service is busy right now ({len(keys)} key(s) tried: {', '.join(failures)}).")
 
 
@@ -189,7 +200,7 @@ def embed(texts: list[str], document: bool = True) -> list[list[float]]:
         return [_local_embed(t) for t in texts]
     out = []
     for t in texts:
-        r = _post(f"models/{settings.gemini_embed_model}:embedContent", scope=settings.gemini_embed_model, body={
+        r = _post(f"models/{settings.gemini_embed_model}:embedContent", scope=settings.gemini_embed_model, timeout=10, body={
             "content": {"parts": [{"text": t}]},
             "taskType": "RETRIEVAL_DOCUMENT" if document else "RETRIEVAL_QUERY",
             "outputDimensionality": DIM,
@@ -202,7 +213,8 @@ def cosine(a: list[float], b: list[float]) -> float:
     return sum(x * y for x, y in zip(a, b))  # vectors are unit length
 
 
-def generate(system: str, prompt: str, json_mode: bool = False) -> str:
+def generate(system: str, prompt: str, json_mode: bool = False, timeout: float | None = None) -> str:
+    """timeout: seconds to wait for one model+key before moving on (default 45)."""
     if not gemini_enabled():
         raise LLMUnavailable("AI features need a GEMINI_API_KEY on the server.")
     body = {
@@ -212,11 +224,11 @@ def generate(system: str, prompt: str, json_mode: bool = False) -> str:
     }
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    # Try each configured chat model in turn (each with every key): free-tier quotas are per model.
+    # Try each configured chat model in turn (each with every ready key): free-tier quotas are per model.
     last: LLMUnavailable | None = None
     for model in settings.gemini_chat_model_list:
         try:
-            r = _post(f"models/{model}:generateContent", body, scope=model)
+            r = _post(f"models/{model}:generateContent", body, scope=model, timeout=timeout)
         except LLMUnavailable as e:
             last = e
             continue

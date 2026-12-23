@@ -13,6 +13,8 @@ TOP_K = 4
 MIN_SCORE = {"local-hash-v1": 0.10}
 DEFAULT_MIN_SCORE = 0.45
 NOT_IN_MATERIAL = "NOT_IN_MATERIAL"
+# A student is waiting: give one model+key this long, then move on to the next (or answer from the notes).
+TUTOR_TIMEOUT = 15
 
 DECLINE = {
     "en": "I couldn't find this in your approved study material for this chapter, so I won't guess. "
@@ -118,20 +120,31 @@ def answer(db: Session, chapter_id: int, question: str, language: str = "en") ->
         # Offline mode: show the most relevant passage(s) from the material verbatim.
         return _extractive(db, used, OFFLINE_NOTE, False)
 
-    passages = "\n\n".join(f"[{i + 1}] (page {c.page})\n{c.content}" for i, (c, _) in enumerate(used))
+    # Label each passage by its page only, so the page is the one thing the model can cite.
+    passages = "\n\n".join(f"Passage {i + 1} [p.{c.page}]:\n{c.content}" for i, (c, _) in enumerate(used))
     language_name = "Hindi (Devanagari script)" if lang == "hi" else "English"
     prompt = (f"Passages:\n{passages}\n\nStudent question: {question}\n\n"
-              f"Reply in {language_name}. Write maths as plain readable text (for example b² − 4ac or "
+              f"Reply in {language_name}. Cite pages exactly like [p.{used[0][0].page}], never passage numbers. "
+              "Write maths as plain readable text (for example b² − 4ac or "
               "x = (−b ± √D) / 2a); do not use LaTeX or $ signs.")
     try:
-        reply = llm.generate(SYSTEM, prompt).strip()
+        reply = llm.generate(SYSTEM, prompt, timeout=TUTOR_TIMEOUT).strip()
     except llm.LLMUnavailable:
         return _extractive(db, used, BUSY_NOTE, True)  # every key failed: still help from the notes
     if NOT_IN_MATERIAL in reply:
         return {"answer": DECLINE[lang], "grounded": False, "sources": [], "mode": "gemini", "degraded": False}
+    reply = _pages_for_passage_numbers(reply, used)
     cited = {int(p) for p in re.findall(r"\[p\.(\d+)\]", reply)}
     sources = _sources(db, [(c, s) for c, s in used if not cited or c.page in cited] or used)
     return {"answer": reply, "grounded": True, "sources": sources, "mode": "gemini", "degraded": False}
+
+
+def _pages_for_passage_numbers(reply: str, used) -> str:
+    """Some models still cite "[1]" or "[Passage 2]": turn those into the page of that passage, e.g. "[p.4]"."""
+    def page(m: re.Match) -> str:
+        n = int(m.group(1))
+        return f"[p.{used[n - 1][0].page}]" if 1 <= n <= len(used) else m.group(0)
+    return re.sub(r"\[(?:Passage\s*)?(\d+)\]", page, reply, flags=re.IGNORECASE)
 
 
 def _mode() -> str:

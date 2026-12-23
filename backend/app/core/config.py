@@ -33,7 +33,8 @@ class Settings(BaseSettings):
     # if one is rate-limited, down or invalid the next one takes over automatically.
     gemini_api_key: str = ""
     gemini_api_keys: str = ""
-    gemini_chat_model: str = "gemini-flash-latest,gemini-2.5-flash"  # comma-separated: tried in order
+    # Comma-separated, tried in order. Flash-Lite first: fastest, and open to every key we tested.
+    gemini_chat_model: str = "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash"
     gemini_embed_model: str = "gemini-embedding-001"
 
 
