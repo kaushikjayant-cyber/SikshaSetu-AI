@@ -16,45 +16,20 @@ from app.models import (Chapter, Material, MaterialChunk, Question, Quiz, QuizQu
 from app.services import llm
 from app.services.ingest import ingest_material
 from app.services.variants import SEED_VARIANTS
+from scripts.rbse_syllabus import SYLLABUS
 from scripts.seed_questions import EXTRA_QUESTIONS, QUESTIONS
 
 CONTENT_DIR = BACKEND_DIR.parent / "content"
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "demo1234")
 
-# NOTE: replace chapters/topics with the school's actual syllabus once confirmed.
-# Order matters for stable ids: Class 10 Maths must stay first (tests and the demo script rely on it).
-CURRICULUM = [
-    ("Mathematics", 10, [
-        ("math10-1", 1, "Quadratic Equations", "ch1_quadratic_equations.txt", [
-            "Standard form and identifying quadratics",
-            "Solving by factorisation",
-            "Solving by completing the square",
-            "Quadratic formula",
-            "Discriminant and nature of roots",
-        ]),
-        ("math10-2", 2, "Arithmetic Progressions", "ch2_arithmetic_progressions.txt", [
-            "Identifying an AP and common difference",
-            "nth term of an AP",
-            "Sum of first n terms",
-            "Word problems on AP",
-        ]),
-    ]),
-    ("Science", 10, [
-        ("sci10-1", 1, "Chemical Reactions and Equations", "sci10_ch1_chemical_reactions.txt", [
-            "Chemical equations and balancing",
-            "Types of chemical reactions",
-            "Oxidation and reduction",
-            "Corrosion and rancidity",
-        ]),
-    ]),
-    ("Mathematics", 9, [
-        ("math9-2", 2, "Polynomials", "math9_ch2_polynomials.txt", [
-            "Degree and types of polynomials",
-            "Zeroes of a polynomial",
-            "Remainder and factor theorem",
-            "Algebraic identities",
-        ]),
-    ]),
+# The whole RBSE Class 9-10 Maths and Science syllabus is seeded (scripts/rbse_syllabus.py). These four chapters
+# also get a chapter quiz, a practice bank and sample notes. They are seeded first and in this order so their ids
+# stay 1-4 (tests and the demo script rely on it): (question key, subject, grade, chapter number, notes file).
+DEMO_CHAPTERS = [
+    ("math10-4", "Mathematics", 10, 4, "math10_ch4_quadratic_equations.txt"),
+    ("math10-5", "Mathematics", 10, 5, "math10_ch5_arithmetic_progressions.txt"),
+    ("sci10-1", "Science", 10, 1, "sci10_ch1_chemical_reactions.txt"),
+    ("math9-2", "Mathematics", 9, 2, "math9_ch2_polynomials.txt"),
 ]
 
 CLASSES = [("10-A", 10), ("10-B", 10), ("9-A", 9)]
@@ -121,51 +96,71 @@ def _add_questions(db, chapter, rows, quiz=None):
             db.add(QuizQuestion(quiz_id=quiz.id, question_id=question.id, position=position))
 
 
+def _subject(db, name, grade):
+    subject = db.scalar(select(Subject).where(Subject.name == name, Subject.grade == grade))
+    if not subject:
+        subject = Subject(name=name, grade=grade)
+        db.add(subject)
+        db.flush()
+    return subject
+
+
+def _chapter(db, subject, number):
+    """The syllabus chapter, created or brought up to date (titles and marks change between sessions)."""
+    _, title, title_hi, marks, topics = next(c for c in SYLLABUS[(subject.name, subject.grade)] if c[0] == number)
+    chapter = db.scalar(select(Chapter).where(Chapter.subject_id == subject.id, Chapter.number == number))
+    if not chapter:
+        chapter = Chapter(subject_id=subject.id, number=number, title=title)
+        db.add(chapter)
+    chapter.title, chapter.title_hi, chapter.board_marks = title, title_hi, marks
+    db.flush()
+    for topic_name in topics:
+        if not db.scalar(select(Topic).where(Topic.chapter_id == chapter.id, Topic.name == topic_name)):
+            db.add(Topic(chapter_id=chapter.id, name=topic_name))
+    db.flush()
+    return chapter
+
+
+def _seed_demo_chapter(db, chapter, key, notes):
+    # One chapter quiz + a separate practice bank (approved questions not in the quiz).
+    quiz = db.scalar(select(Quiz).where(Quiz.chapter_id == chapter.id, Quiz.kind == "chapter"))
+    if not quiz:
+        quiz = Quiz(chapter_id=chapter.id, title=f"{chapter.title}: Chapter Quiz", kind="chapter")
+        db.add(quiz)
+        db.flush()
+    _add_questions(db, chapter, QUESTIONS.get(key, []), quiz)
+    _add_questions(db, chapter, EXTRA_QUESTIONS.get(key, []))
+    db.commit()
+
+    # Sample study notes (written for the demo) -> searchable chunks for the AI tutor.
+    mtitle = f"Sample notes (demo): {chapter.title}"
+    material = db.scalar(select(Material).where(Material.chapter_id == chapter.id, Material.title == mtitle))
+    if not material:
+        material = Material(chapter_id=chapter.id, title=mtitle, file_path=f"content/sample/{notes}")
+        db.add(material)
+        db.flush()
+    has_chunks = db.scalar(select(MaterialChunk.id).where(
+        MaterialChunk.material_id == material.id, MaterialChunk.embed_model == llm.embed_tag()))
+    if not has_chunks:
+        ingest_material(db, material, CONTENT_DIR / "sample" / notes)
+    db.commit()
+
+
 def _seed_curriculum(db):
-    for subject_name, grade, chapters in CURRICULUM:
-        subject = db.scalar(select(Subject).where(Subject.name == subject_name, Subject.grade == grade))
-        if not subject:
-            subject = Subject(name=subject_name, grade=grade)
-            db.add(subject)
-            db.flush()
-        for key, number, title, notes, topics in chapters:
-            chapter = db.scalar(select(Chapter).where(Chapter.subject_id == subject.id, Chapter.number == number))
-            if not chapter:
-                chapter = Chapter(subject_id=subject.id, number=number, title=title)
-                db.add(chapter)
-                db.flush()
-            for topic_name in topics:
-                if not db.scalar(select(Topic).where(Topic.chapter_id == chapter.id, Topic.name == topic_name)):
-                    db.add(Topic(chapter_id=chapter.id, name=topic_name))
-            db.flush()
-
-            # One chapter quiz + a separate practice bank (approved questions not in the quiz).
-            quiz = db.scalar(select(Quiz).where(Quiz.chapter_id == chapter.id, Quiz.kind == "chapter"))
-            if not quiz:
-                quiz = Quiz(chapter_id=chapter.id, title=f"{title}: Chapter Quiz", kind="chapter")
-                db.add(quiz)
-                db.flush()
-            _add_questions(db, chapter, QUESTIONS.get(key, []), quiz)
-            _add_questions(db, chapter, EXTRA_QUESTIONS.get(key, []))
-            db.commit()
-
-            # Sample study notes (written for the demo) -> searchable chunks for the AI tutor.
-            mtitle = f"Sample notes (demo): {title}"
-            material = db.scalar(select(Material).where(Material.chapter_id == chapter.id, Material.title == mtitle))
-            if not material:
-                material = Material(chapter_id=chapter.id, title=mtitle, file_path=f"content/sample/{notes}")
-                db.add(material)
-                db.flush()
-            has_chunks = db.scalar(select(MaterialChunk.id).where(
-                MaterialChunk.material_id == material.id, MaterialChunk.embed_model == llm.embed_tag()))
-            if not has_chunks:
-                ingest_material(db, material, CONTENT_DIR / "sample" / notes)
-            db.commit()
+    subjects = {key: _subject(db, *key) for key in SYLLABUS}
+    for key, subject_name, grade, number, notes in DEMO_CHAPTERS:
+        chapter = _chapter(db, subjects[(subject_name, grade)], number)
+        _seed_demo_chapter(db, chapter, key, notes)
+    for (subject_name, grade), chapters in SYLLABUS.items():
+        for number, *_ in chapters:
+            _chapter(db, subjects[(subject_name, grade)], number)
+    db.commit()
 
 
 def main():
     Base.metadata.create_all(engine)
-    add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"}})
+    add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"},
+                     "chapters": {"title_hi": "VARCHAR(200)", "board_marks": "INTEGER"}})
     with SessionLocal() as db:
         created = _seed_people(db)
         db.commit()

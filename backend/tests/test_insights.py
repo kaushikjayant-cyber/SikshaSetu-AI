@@ -42,8 +42,10 @@ def test_student_subjects_only_own_grade(client, auth):
     assert {s["name"] for s in subs} == {"Mathematics", "Science"}
     assert all(s["grade"] == 10 for s in subs)
     maths = next(s for s in subs if s["name"] == "Mathematics")
-    assert [c["title"] for c in maths["chapters"]] == ["Quadratic Equations", "Arithmetic Progressions"]
-    assert maths["chapters"][0]["quiz"]["question_count"] > 0
+    assert len(maths["chapters"]) == 14                                 # the whole RBSE Class 10 syllabus
+    with_quiz = [c["title"] for c in maths["chapters"] if c["quiz"]]
+    assert with_quiz == ["Quadratic Equations", "Arithmetic Progressions"]  # in textbook order (Ch 4, Ch 5)
+    assert next(c for c in maths["chapters"] if c["quiz"])["quiz"]["question_count"] > 0
     assert client.get("/me/subjects", headers=auth("teacher1")).status_code == 403
 
 

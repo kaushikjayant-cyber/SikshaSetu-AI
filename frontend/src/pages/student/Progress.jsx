@@ -58,7 +58,8 @@ export default function Progress() {
   const practice = usePractice()
   const [filter, setFilter] = useState('all')
 
-  const topics = data ? [...data.topics].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) : []
+  // Only topics with at least one answer: the rest of the syllabus has nothing to show yet.
+  const topics = data ? data.topics.filter((t) => t.responses > 0).sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) : []
   const focus = topics.filter((t) => t.status === 'needs_support')
   const counts = topics.reduce((acc, t) => ({ ...acc, [t.status]: (acc[t.status] || 0) + 1 }), {})
   const shown = filter === 'all' ? topics : topics.filter((t) => t.status === filter)
@@ -72,7 +73,7 @@ export default function Progress() {
   return (
     <Layout>
       <PageBody>
-        <PageHeader title="My progress" subtitle="Based on your recent quiz answers." />
+        <PageHeader title="My progress" subtitle="Based on your recent quiz answers. A topic appears here after your first answer on it." />
         {loading && <div className="space-y-4"><Skeleton className="h-28" /><Skeleton className="h-64" /></div>}
         {error && <ErrorBox message={error} />}
         {practice.error && <ErrorBox message={practice.error} />}
@@ -99,7 +100,7 @@ export default function Progress() {
                   )}
               </section>
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Topic summary">
-                <h2 className="text-base font-semibold text-slate-900">{topics.length} topics</h2>
+                <h2 className="text-base font-semibold text-slate-900">{topics.length} topic{topics.length === 1 ? '' : 's'} practised</h2>
                 <StatusStrip counts={counts} className="mt-4 h-3" />
                 <dl className="mt-4 grid grid-cols-2 gap-2">
                   {['needs_support', 'developing', 'secure', 'insufficient'].map((k) => (

@@ -7,7 +7,7 @@
 |---|---|---|---|
 | 1 | 0:00 | Log in as **aarav** → Dashboard | "Aarav is a Class 10-A student. Everything here is demo data. Every number on this page is computed from his own quiz answers and questions." |
 | 2 | 0:20 | **My subjects** → Mathematics | "Subject by subject, chapter by chapter: what he has practised and where he is strong or needs support." |
-| 3 | 0:35 | **AI tutor & doubts** → Ch. 1 → *What is the discriminant and why does it matter?* | "The answer comes only from the approved notes and cites the page." (point at the page chips and the sources box, then click **Helpful**) |
+| 3 | 0:35 | **AI tutor & doubts** → Ch. 4 Quadratic Equations → *What is the discriminant and why does it matter?* | "The answer comes only from the approved notes and cites the page." (point at the page chips and the sources box, then click **Helpful**) |
 | 4 | 1:00 | *Only if the AI key is working (not the "busy" note):* switch to हिन्दी and ask again | "With the AI key on, the tutor answers in Hindi." |
 | 5 | 1:10 | Ask: *Who won the cricket world cup in 2011?* | "If it isn't in the approved material, the tutor says so instead of guessing." Point at **My doubts**: every question is saved for revision. |
 | 6 | 1:30 | Any page → floating **Ask a doubt** button | "Doubts can be asked from anywhere, without leaving the page." Close it. |
@@ -32,7 +32,7 @@
 
 ## Claims you may make (all measured in `pytest`)
 - Tutor test set: 12 of 12 in-material questions answered with the right page cited; 6 of 6 out-of-material questions declined (offline mode).
-- 300 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
+- 304 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
 ## Claims you must NOT make
 - Any accuracy, learning-improvement or time-saving percentage. Nothing like that has been measured.
 - That it was tested with real students, or with live Gemini, or deployed.

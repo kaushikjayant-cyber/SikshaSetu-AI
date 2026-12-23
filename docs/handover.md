@@ -7,11 +7,26 @@
 Demo accounts are **synthetic**. Three classes are seeded:
 - **10-A** (Class 10 Maths + Science): `aarav`, `diya`, `kabir` and `s01`–`s25`
 - **10-B** (Class 10 Maths + Science): `b01`–`b22`
-- **9-A** (Class 9 Maths): `n01`–`n20`
+- **9-A** (Class 9 Maths + Science): `n01`–`n20`
 - Teachers: `teacher1` (all three classes), `teacher2` (9-A only, to show that teachers see only their own classes). Admin: `admin1`.
 - **Admin** (`admin1`) sees every class on the teacher screens and has the **School admin** page (`/admin`, first in the sidebar).
 They all use `DEMO_PASSWORD` (default `demo1234`). **Change it before any public use.** Real students should get their own accounts; there is no
 self-signup on purpose. Admins create them on the School admin page.
+
+## Syllabus (RBSE)
+Most students are on the Rajasthan Board, so the app follows the **RBSE 2026-27 syllabus** for Classes 9 and 10, Maths and Science.
+RBSE prescribes the NCERT books for these subjects, so chapter numbers match the books.
+- Every chapter is seeded with its RBSE topics, Hindi title and its marks in the board's theory paper (Class 10: 80, Class 9: 100).
+  The data lives in `backend/scripts/rbse_syllabus.py`, taken from the board's own PDFs
+  (rajeduboard.rajasthan.gov.in → Syllabus: `09_2027.pdf`, `10_2027.pdf`). **Check it against the new PDF every session**:
+  the board revises topics and marks most years. `test_syllabus.py` checks that the marks add up to the paper total.
+- Four demo chapters have a quiz, a practice bank and sample notes: Class 10 Maths Ch 4 Quadratic Equations and Ch 5 Arithmetic
+  Progressions, Class 10 Science Ch 1 Chemical Reactions and Equations, Class 9 Maths Ch 2 Polynomials. Every other chapter is
+  ready for the teacher's own notes and questions; until then students see it under "Rest of the syllabus".
+- Following RBSE, Quadratic Equations has no "completing the square" topic (the syllabus lists forming equations, factorisation
+  and nature of roots) and Class 9 Polynomials has no remainder theorem (factorisation and the factor theorem instead).
+- Classes 11 and 12 are not seeded yet: their RBSE syllabus PDFs are on the same page. Add them to `rbse_syllabus.py` the same way.
+- The board name and session shown in the app come from `BOARD_NAME` and `SYLLABUS_SESSION` (defaults `RBSE`, `2026-27`).
 
 ## School admin page
 - **People:** add students (with their class), teachers (with the classes they teach) and admins. A password is generated

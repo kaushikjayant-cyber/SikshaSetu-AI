@@ -59,7 +59,7 @@ def test_create_student_who_can_sign_in_and_see_class_subjects(client, auth):
     assert r.json()["username"] == "new.student1" and r.json()["class_name"] == "9-A" and r.json()["is_demo"] is False
     token = _login(client, "new.student1", "firstpass1").json()["token"]
     subjects = client.get("/me/subjects", headers={"Authorization": f"Bearer {token}"}).json()
-    assert [s["name"] for s in subjects] == ["Mathematics"]  # 9-A has Class 9 Maths only
+    assert [s["name"] for s in subjects] == ["Mathematics", "Science"]  # Class 9 subjects only (RBSE syllabus)
 
 
 def test_create_user_validation(client, auth):

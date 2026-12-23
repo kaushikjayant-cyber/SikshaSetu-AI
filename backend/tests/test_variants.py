@@ -39,7 +39,7 @@ def _each(key, n=RUNS):
     return [v.generate(key, rng) for _ in range(n)]
 
 
-@pytest.mark.parametrize("key", ["roots_monic", "roots_nonmonic", "complete_square_roots"])
+@pytest.mark.parametrize("key", ["roots_monic", "roots_nonmonic"])
 def test_roots_really_are_roots(key):
     for q in _each(key):
         p = q["params"]
@@ -74,15 +74,42 @@ def test_discriminant_and_nature():
             assert _answer(q) == want and v.poly(a, b, c) in q["stem"]
 
 
-def test_completing_the_square():
-    for q in _each("complete_square_add") + _each("perfect_square_k"):
-        assert _answer(q) == v.n((q["params"]["b"] // 2) ** 2)
-    for q in _each("complete_square_form"):
-        h, c = q["params"]["h"], q["params"]["c"]
-        assert int(_answer(q)) == c + h * h          # x² − 2hx = c  ->  (x − h)² = c + h²
+def test_equal_roots_k():
     for q in _each("equal_roots_k"):
         k = int(_answer(q))
         assert k > 0 and k * k == 4 * q["params"]["c"]
+
+
+def _coeffs(equation):
+    """'x² + 3x − 40 = 0' -> (1, 3, -40), read back from the text the student sees."""
+    lhs = equation.split(" = ")[0].replace("−", "-").replace(" ", "")
+    a = b = c = 0
+    for term in lhs.replace("-", "+-").split("+"):
+        if not term:
+            continue
+        if "x²" in term:
+            a = int(term.replace("x²", "") or 1) if term not in ("-x²",) else -1
+        elif "x" in term:
+            b = int(term.replace("x", "") if term not in ("x", "-x") else term.replace("x", "1"))
+        else:
+            c = int(term)
+    return a, b, c
+
+
+def test_word_problems_give_the_right_equation():
+    for q in _each("rect_area_equation"):
+        p = q["params"]
+        a, b, c = _coeffs(_answer(q))
+        assert (a, b, c) == (1, p["k"], -p["area"]) and p["x"] * (p["x"] + p["k"]) == p["area"]
+        assert a * p["x"] ** 2 + b * p["x"] + c == 0          # the breadth really solves the marked equation
+    for q in _each("consecutive_product"):
+        x = q["params"]["x"]
+        a, b, c = _coeffs(_answer(q))
+        assert (a, b, c) == (1, 1, -x * (x + 1)) and str(x * (x + 1)) in q["stem"]
+        for i, opt in enumerate(q["options"]):
+            if i != q["correct_index"]:
+                a, b, c = _coeffs(opt)
+                assert a * x * x + b * x + c != 0                  # no wrong option is also satisfied by x
 
 
 def _ap_term(a, d, k):
@@ -128,7 +155,15 @@ def test_other_ap_questions():
 
 
 def test_polynomial_questions():
-    for q in _each("remainder") + _each("evaluate_poly"):
+    for q in _each("factor_check"):
+        p = q["params"]
+        assert v.evaluate(p["coeffs"], p["answer"]) == 0 and _answer(q) == v.fac(p["answer"])
+        assert all(v.evaluate(p["coeffs"], w) != 0 for w in p["not_factors"])   # wrong options really are not factors
+    for q in _each("factorise_quadratic"):
+        r, s = q["params"]["roots"]
+        assert _roots_ok(q["params"]["coeffs"], (r, s))
+        assert v.fac(r) in _answer(q) and v.fac(s) in _answer(q)
+    for q in _each("evaluate_poly"):
         p = q["params"]
         assert _answer(q) == v.n(v.evaluate(p["coeffs"], p["x"]))
         assert sum(c * p["x"] ** (len(p["coeffs"]) - 1 - i) for i, c in enumerate(p["coeffs"])) == p["answer"]

@@ -9,7 +9,7 @@ import Drawer from './Drawer'
 import LanguageToggle from './LanguageToggle'
 import { BotAvatar } from './MessageBubble'
 import { useTutorChat } from './useTutorChat'
-import { lastChapter } from './format'
+import { defaultChapterId, lastChapter } from './format'
 
 // Hidden on the full tutor page (it is the chat) and while taking a quiz (keeps quizzes fair, frees the buttons).
 const HIDDEN = [/^\/student\/tutor/, /^\/student\/quizzes\//]
@@ -38,7 +38,7 @@ export default function DoubtLauncher() {
   const all = subjects.data
   const known = (id) => all?.some((s) => s.chapters.some((c) => c.id === id))
   const candidates = [picked?.path === pathname ? picked.id : null, chapterFromPath(pathname, all), lastChapter.get()]
-  const chapterId = all ? candidates.find((id) => id && known(id)) ?? all[0]?.chapters[0]?.id ?? null : null
+  const chapterId = all ? candidates.find((id) => id && known(id)) ?? defaultChapterId(all) : null
   let chapter = null
   for (const s of all || []) {
     const c = s.chapters.find((x) => x.id === chapterId)

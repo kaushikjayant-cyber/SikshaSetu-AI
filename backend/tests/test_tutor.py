@@ -7,7 +7,7 @@ IN_MATERIAL = [  # (chapter_id, question, page that should be cited)
     (1, "What is the standard form of a quadratic equation?", 1),
     (1, "How do I solve a quadratic equation by factorisation?", 2),
     (1, "What is the zero product rule?", 2),
-    (1, "How do you complete the square?", 3),
+    (1, "How do I form a quadratic equation from a word problem?", 3),
     (1, "What is the quadratic formula?", 4),
     (1, "What is the discriminant?", 5),
     (1, "What does it mean if the discriminant is negative?", 5),

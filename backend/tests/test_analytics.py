@@ -10,8 +10,8 @@ from app.services.analytics import classify
 from scripts import seed_demo
 
 NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
-DISCRIMINANT = 5  # topic id in the seed data
-COMPLETING = 3
+DISCRIMINANT = 3  # topic id in the seed data (Class 10 Maths Ch 4: "Discriminant and nature of roots")
+FACTORISATION = 2  # a topic the test students never answer
 
 
 def rows(pattern, attempts=2):
@@ -101,7 +101,7 @@ def test_student_progress_shows_evidence(client, auth):
     topic = next(t for t in r.json()["topics"] if t["id"] == DISCRIMINANT)
     assert topic["status"] == "needs_support" and topic["responses"] == 10 and topic["attempts"] == 2
     assert "Practi" in topic["recommendation"]
-    untouched = next(t for t in r.json()["topics"] if t["id"] == COMPLETING)
+    untouched = next(t for t in r.json()["topics"] if t["id"] == FACTORISATION)
     assert untouched["status"] == "insufficient" and "Not enough evidence" in untouched["recommendation"]
     assert client.get("/me/progress", headers=auth("teacher1")).status_code == 403
 

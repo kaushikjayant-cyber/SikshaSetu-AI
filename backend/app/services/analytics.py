@@ -145,6 +145,7 @@ def class_overview(db: Session, school_class: SchoolClass) -> dict:
         topic_rows.append({
             **t, "needs_support": counts["needs_support"], "developing": counts["developing"],
             "secure": counts["secure"], "insufficient": counts["insufficient"], "evidenced": evidenced,
+            "answered": sum(1 for p in per_student if p["stats"][t["id"]]["responses"]),  # students with any answer
             "avg_accuracy": round(sum(accs) / len(accs), 3) if accs else None,
             "class_gap": evidenced >= MIN_CLASS_STUDENTS and share >= CLASS_GAP_SHARE,
             "needs_support_share": round(share, 3),

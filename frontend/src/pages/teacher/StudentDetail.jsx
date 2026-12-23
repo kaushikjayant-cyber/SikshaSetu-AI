@@ -15,7 +15,7 @@ export default function StudentDetail() {
   const cls = classes.data?.find((c) => String(c.id) === classId)
 
   const counts = Object.fromEntries(STATUS_ORDER.map((k) => [k, 0]))
-  for (const t of data?.topics || []) counts[t.status] = (counts[t.status] || 0) + 1
+  for (const t of data?.topics || []) if (t.responses || t.status !== 'insufficient') counts[t.status] = (counts[t.status] || 0) + 1
   const scored = (data?.attempts || []).filter((a) => a.total > 0)
   const avg = scored.length ? Math.round((100 * scored.reduce((n, a) => n + a.score, 0)) / scored.reduce((n, a) => n + a.total, 0)) : null
 
@@ -76,7 +76,7 @@ export default function StudentDetail() {
 
           {groups.map((g) => (
             <SectionCard key={g.subject} icon={/sci/i.test(g.subject) ? 'flask' : /math/i.test(g.subject) ? 'calculator' : 'book'} title={g.subject} bodyClass="divide-y divide-slate-100">
-              {g.chapters.map((c) => (
+              {g.chapters.filter((c) => c.topics.some((t) => t.responses)).map((c) => (
                 <div key={c.id} className="px-5 py-4">
                   <h3 className="text-sm font-bold text-slate-800">Ch. {c.number} · {c.title}</h3>
                   <ul className="mt-3 grid gap-3 lg:grid-cols-2">
@@ -84,6 +84,12 @@ export default function StudentDetail() {
                   </ul>
                 </div>
               ))}
+              {g.chapters.some((c) => !c.topics.some((t) => t.responses)) && (
+                <p className="px-5 py-3 text-xs text-slate-500">
+                  <span className="font-semibold text-slate-600">Not attempted yet:</span>{' '}
+                  {g.chapters.filter((c) => !c.topics.some((t) => t.responses)).map((c) => `Ch ${c.number}`).join(', ')}
+                </p>
+              )}
             </SectionCard>
           ))}
 

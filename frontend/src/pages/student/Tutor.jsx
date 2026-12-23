@@ -12,7 +12,7 @@ import Drawer from '../../components/doubts/Drawer'
 import LanguageToggle from '../../components/doubts/LanguageToggle'
 import { BotAvatar } from '../../components/doubts/MessageBubble'
 import { useTutorChat } from '../../components/doubts/useTutorChat'
-import { lastChapter, suggestedPrompts } from '../../components/doubts/format'
+import { defaultChapterId, lastChapter, noNotes, suggestedPrompts } from '../../components/doubts/format'
 import { firstName } from '../../components/student/theme'
 
 const selectCls = 'h-9 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white pl-2.5 pr-8 text-sm font-medium text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-100'
@@ -85,8 +85,8 @@ export default function Tutor() {
     const fromUrl = findChapter(list, Number(params.get('chapter')))
     if (fromUrl) return fromUrl
     const subj = list.find((s) => s.id === Number(params.get('subject')))
-    if (subj?.chapters[0]) return findChapter(list, subj.chapters[0].id)
-    return findChapter(list, lastChapter.get()) || findChapter(list, list[0]?.chapters[0]?.id)
+    if (subj?.chapters[0]) return findChapter(list, defaultChapterId(list, subj.id))
+    return findChapter(list, lastChapter.get()) || findChapter(list, defaultChapterId(list))
   }, [list, params])
   const subject = list?.find((s) => s.id === chapter?.subjectId)
 
@@ -144,7 +144,7 @@ export default function Tutor() {
               {!list && <option value="">Loading…</option>}
               {list?.map((s) => (
                 <optgroup key={s.id} label={s.name}>
-                  {s.chapters.map((c) => <option key={c.id} value={c.id}>{s.name} · Ch {c.number}: {c.title}</option>)}
+                  {s.chapters.map((c) => <option key={c.id} value={c.id}>{s.name} · Ch {c.number}: {c.title}{noNotes(c)}</option>)}
                 </optgroup>
               ))}
             </select>

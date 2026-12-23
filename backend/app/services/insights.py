@@ -9,8 +9,9 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import (Attempt, Chapter, Quiz, QuizQuestion, Response, SchoolClass, Subject, TutorLog, User,
+from app.models import (Attempt, Chapter, Material, Quiz, QuizQuestion, Response, SchoolClass, Subject, TutorLog, User,
                         teacher_classes)
+from app.core.config import settings
 from app.services import analytics
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -244,6 +245,7 @@ def student_subjects(db: Session, student: User) -> list[dict]:
     quiz_of = {cid: {"id": qid, "title": title, "question_count": counts[qid], **best.get(qid, {"best_pct": None, "attempts": 0})}
                for qid, cid, title in quiz_rows}
 
+    noted = chapters_with_notes(db)
     out = []
     for sub in db.scalars(q):
         chapters, all_topics = [], []
@@ -251,23 +253,37 @@ def student_subjects(db: Session, student: User) -> list[dict]:
             topics = by_chapter.get(ch.id, [])
             all_topics += topics
             chapters.append({
-                "id": ch.id, "number": ch.number, "title": ch.title,
+                "id": ch.id, "number": ch.number, "title": ch.title, "title_hi": ch.title_hi,
+                "board_marks": ch.board_marks, "has_notes": ch.id in noted,
                 "topics": [{"id": t["id"], "name": t["name"], "status": t["status"], "accuracy": t["accuracy"],
                             "responses": t["responses"]} for t in topics],
                 "mastery": _mean(t["accuracy"] for t in topics if t["status"] != "insufficient"),
                 "coverage": round(sum(1 for t in topics if t["responses"]) / len(topics), 3) if topics else 0,
                 "quiz": quiz_of.get(ch.id),
             })
-        status_counts = {s: sum(1 for t in all_topics if t["status"] == s)
+        # Topics never answered are "not started", not "not enough evidence", so the whole syllabus doesn't swamp the bar.
+        status_counts = {s: sum(1 for t in all_topics if t["status"] == s and t["responses"])
                          for s in ("needs_support", "developing", "secure", "insufficient")}
+        status_counts["not_started"] = sum(1 for t in all_topics if not t["responses"])
         out.append({
-            "id": sub.id, "name": sub.name, "grade": sub.grade, "chapters": chapters,
+            "id": sub.id, "name": sub.name, "grade": sub.grade, "chapters": chapters, **board_info(sub),
             "mastery": _mean(t["accuracy"] for t in all_topics if t["status"] != "insufficient"),
             "status_counts": status_counts, "topics": len(all_topics),
             "focus_topics": [{"id": t["id"], "name": t["name"], "chapter_id": t["chapter_id"]}
                              for t in all_topics if t["status"] == "needs_support"],
         })
     return out
+
+
+def chapters_with_notes(db: Session) -> set[int]:
+    """Chapters with at least one ready study material, so the AI tutor has something to answer from."""
+    return set(db.scalars(select(Material.chapter_id).where(Material.status == "ready").distinct()))
+
+
+def board_info(subject: Subject) -> dict:
+    """Board name, session and the theory-paper total the chapter marks add up to (80 for RBSE Class 10)."""
+    total = sum(c.board_marks or 0 for c in subject.chapters)
+    return {"board": settings.board_name, "session": settings.syllabus_session, "board_total": total or None}
 
 
 CALENDAR_WEEKS = 26

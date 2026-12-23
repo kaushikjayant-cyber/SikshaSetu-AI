@@ -48,8 +48,12 @@ export default function Chapter() {
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <SubjectIcon name={ch.subject.name} className="h-14 w-14" iconClass="h-7 w-7" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-brand-600">{ch.subject.name} · Class {ch.subject.grade} · Chapter {ch.number}</p>
+                  <p className="text-sm font-semibold text-brand-600">
+                    {ch.subject.name} · Class {ch.subject.grade} · Chapter {ch.number}
+                    {ch.board_marks ? <span className="font-medium text-slate-600"> · {ch.board_marks} of {ch.subject.board_total} marks ({ch.subject.board})</span> : null}
+                  </p>
                   <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">{ch.title}</h1>
+                  {ch.title_hi && <p lang="hi" className="text-sm text-slate-600">{ch.title_hi}</p>}
                   {progress && (
                     <div className="mt-2 flex max-w-xs items-center gap-2 text-xs text-slate-600">
                       <span className="shrink-0">Practised</span>
@@ -81,10 +85,12 @@ export default function Chapter() {
                         </div>
                         <div className="flex items-center gap-2">
                           {info && <StatusBadge status={info.status} />}
-                          <button type="button" onClick={() => practice.practise(t.id)} disabled={!!practice.pendingId} aria-label={`Practise ${t.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-brand-600 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-                            <Icon name="quiz" className="h-3.5 w-3.5" />{practice.pendingId === t.id ? 'Preparing…' : 'Practise'}
-                          </button>
+                          {t.has_questions !== false && (
+                            <button type="button" onClick={() => practice.practise(t.id)} disabled={!!practice.pendingId} aria-label={`Practise ${t.name}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-brand-600 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                              <Icon name="quiz" className="h-3.5 w-3.5" />{practice.pendingId === t.id ? 'Preparing…' : 'Practise'}
+                            </button>
+                          )}
                         </div>
                       </li>
                     )
@@ -136,7 +142,13 @@ export default function Chapter() {
             </div>
 
             <div className="lg:sticky lg:top-6 lg:self-start">
-              <TutorChat chapter={{ id: ch.id, title: ch.title }} />
+              {ch.materials.length > 0
+                ? <TutorChat chapter={{ id: ch.id, title: ch.title }} />
+                : (
+                  <Panel title="Ask the AI tutor" icon="chat">
+                    <p className="text-sm text-slate-600">The tutor answers only from study notes your teacher has added. This chapter has none yet, so ask your teacher in class for now.</p>
+                  </Panel>
+                )}
             </div>
           </div>
         )}

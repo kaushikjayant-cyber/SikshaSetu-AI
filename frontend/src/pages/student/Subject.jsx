@@ -41,8 +41,11 @@ function ChapterCard({ c, theme, filter, practice }) {
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby={`ch-${c.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 p-5">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Chapter {c.number}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Chapter {c.number}{c.board_marks ? <span className="normal-case tracking-normal"> · {c.board_marks} marks</span> : null}
+          </p>
           <h2 id={`ch-${c.id}`} className="mt-0.5 font-display text-lg font-bold text-slate-900">{c.title}</h2>
+          {c.title_hi && <p lang="hi" className="text-sm text-slate-500">{c.title_hi}</p>}
           <div className="mt-3 grid max-w-md grid-cols-2 gap-4 text-xs">
             <div>
               <div className="mb-1 flex justify-between gap-2 text-slate-600"><span>Practised</span><span className="font-semibold tabular-nums text-slate-900">{toPct(c.coverage) ?? 0}%</span></div>
@@ -59,10 +62,12 @@ function ChapterCard({ c, theme, filter, practice }) {
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
             <Icon name="book" className="h-4 w-4" />Open chapter
           </Link>
-          <Link to={`/student/tutor?chapter=${c.id}`} aria-label={`Ask a doubt about ${c.title}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            <Icon name="chat" className="h-4 w-4" />Ask a doubt
-          </Link>
+          {c.has_notes && (
+            <Link to={`/student/tutor?chapter=${c.id}`} aria-label={`Ask a doubt about ${c.title}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <Icon name="chat" className="h-4 w-4" />Ask a doubt
+            </Link>
+          )}
         </div>
       </div>
 
@@ -101,6 +106,37 @@ function ChapterCard({ c, theme, filter, practice }) {
   )
 }
 
+// Chapters with nothing in them yet (no quiz, no notes, no practice): one compact list, so the page stays short.
+function NotStartedList({ chapters }) {
+  return (
+    <section aria-labelledby="not-started-title" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-5 py-3">
+        <h3 id="not-started-title" className="text-sm font-semibold text-slate-900">Rest of the syllabus</h3>
+        <p className="mt-0.5 text-xs text-slate-500">No quiz or notes yet. They appear here once your teacher adds them.</p>
+      </div>
+      <ul className="divide-y divide-slate-100">
+        {chapters.map((c) => (
+          <li key={c.id}>
+            <Link to={`/student/chapters/${c.id}`}
+              className="flex items-center gap-3 px-5 py-2.5 text-sm hover:bg-slate-50 focus:outline-none focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500">
+              <span className="w-12 shrink-0 text-xs font-semibold tabular-nums text-slate-500">Ch {c.number}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium text-slate-800">{c.title}</span>
+                {c.title_hi && <span lang="hi" className="block truncate text-xs text-slate-500">{c.title_hi}</span>}
+              </span>
+              <span className="hidden shrink-0 text-xs tabular-nums text-slate-500 sm:inline">{c.topics.length} topic{c.topics.length === 1 ? '' : 's'}</span>
+              {c.board_marks ? <span className="w-16 shrink-0 text-right text-xs font-semibold tabular-nums text-slate-700">{c.board_marks} marks</span> : null}
+              <Icon name="chevron" className="h-4 w-4 shrink-0 text-slate-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const started = (c) => c.quiz || c.has_notes || c.coverage > 0
+
 export default function Subject() {
   const { id } = useParams()
   const { data, error, loading } = useApi('/me/subjects')
@@ -129,6 +165,7 @@ export default function Subject() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-slate-600">Class {s.grade} · {s.chapters.length} chapter{s.chapters.length === 1 ? '' : 's'} · {s.topics} topics</p>
                   <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">{s.name}</h1>
+                  {s.board && <p className="text-xs text-slate-500">{s.board} syllabus {s.session}{s.board_total ? ` · ${s.board_total}-mark theory paper` : ''}</p>}
                   <div className="mt-2 max-w-md"><StatusStrip counts={s.status_counts} className="mb-2 h-1.5" /><StatusCounts counts={s.status_counts} /></div>
                 </div>
               </div>
@@ -151,7 +188,8 @@ export default function Subject() {
               </div>
             </div>
             <div className="space-y-4">
-              {s.chapters.map((c) => <ChapterCard key={c.id} c={c} theme={theme} filter={filter} practice={practice} />)}
+              {s.chapters.filter(started).map((c) => <ChapterCard key={c.id} c={c} theme={theme} filter={filter} practice={practice} />)}
+              {filter === 'all' && s.chapters.some((c) => !started(c)) && <NotStartedList chapters={s.chapters.filter((c) => !started(c))} />}
             </div>
           </section>
         )}

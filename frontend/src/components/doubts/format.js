@@ -42,6 +42,16 @@ export function timeLabel(iso) {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 }
 
+// First chapter that has study notes (so the tutor has something to answer from), else the very first chapter.
+export function defaultChapterId(subjects, subjectId) {
+  const list = subjectId ? (subjects || []).filter((s) => s.id === subjectId) : subjects || []
+  const chapters = list.flatMap((s) => s.chapters)
+  return (chapters.find((c) => c.has_notes) || chapters[0])?.id ?? null
+}
+
+// Option label for a chapter picker: marks a chapter the tutor has no notes for yet.
+export const noNotes = (c) => (c.has_notes === false ? ' (no notes yet)' : '')
+
 // Last chapter the student asked about, so the launcher can reopen it.
 const LAST_CHAPTER_KEY = 'ss_last_chapter'
 export const lastChapter = {

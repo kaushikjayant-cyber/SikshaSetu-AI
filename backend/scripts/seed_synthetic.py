@@ -4,9 +4,9 @@ Run after seed_demo:   .venv/Scripts/python -m scripts.seed_synthetic
 Fixed random seeds make every run produce the same story:
 
   * 10-A (25 demo students + Aarav, Diya, Kabir): "Discriminant and nature of roots" is a class-wide gap.
-    Aarav is one of the students who struggle there; Diya is strong; Kabir struggles with completing the square.
+    Aarav is one of the students who struggle there; Diya is strong; Kabir struggles with solving by factorisation.
   * 10-B (22 demo students): "Chemical equations and balancing" (Science) is a class-wide gap.
-  * 9-A  (20 demo students): "Remainder and factor theorem" is a class-wide gap.
+  * 9-A  (20 demo students): "Factorisation and the factor theorem" is a class-wide gap.
   * Two teacher-set compulsory assignments (10-A due soon, 10-B already past due) with some submissions.
   * A few synthetic tutor questions ("doubts") per class, answered from the sample notes by keyword search
     (no AI calls), including some off-syllabus questions that are declined.
@@ -19,7 +19,7 @@ from sqlalchemy import select
 
 from app.core.db import SessionLocal
 from app.core.security import hash_password
-from app.models import Assignment, Attempt, Chapter, Question, Quiz, QuizQuestion, Response, SchoolClass, Subject, Topic, TutorLog, User
+from app.models import Assignment, Attempt, Chapter, Material, Question, Quiz, QuizQuestion, Response, SchoolClass, Subject, Topic, TutorLog, User
 from app.services import rag
 
 DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "demo1234")
@@ -28,30 +28,29 @@ IST_OFFSET = timedelta(hours=5, minutes=30)
 
 # base probability that a typical student answers a question on this topic correctly
 BASE = {
-    "Standard form and identifying quadratics": 0.85, "Solving by factorisation": 0.75,
-    "Solving by completing the square": 0.62, "Quadratic formula": 0.70,
-    "Discriminant and nature of roots": 0.78,
+    "Forming and identifying quadratic equations": 0.80, "Solving by factorisation": 0.72,
+    "Discriminant and nature of roots": 0.74,
     "Identifying an AP and common difference": 0.88, "nth term of an AP": 0.78,
     "Sum of first n terms": 0.66, "Word problems on AP": 0.60,
     "Chemical equations and balancing": 0.80, "Types of chemical reactions": 0.72,
     "Oxidation and reduction": 0.64, "Corrosion and rancidity": 0.86,
     "Degree and types of polynomials": 0.86, "Zeroes of a polynomial": 0.76,
-    "Remainder and factor theorem": 0.74, "Algebraic identities": 0.70,
+    "Factorisation and the factor theorem": 0.74, "Algebraic identities": 0.70,
 }
 
 # class -> (username prefix, display prefix, how many, weak topic, weak student numbers, seed base, max days back)
 CLASS_PLANS = {
-    "10-A": ("s", "Student", 25, "Discriminant and nature of roots", {1, 3, 4, 7, 9, 10, 13, 15, 18, 20, 22},
+    "10-A": ("s", "Student", 25, "Discriminant and nature of roots", {1, 3, 4, 7, 9, 10, 13, 15, 18, 20, 22, 24},
              2026_000, 22),
     "10-B": ("b", "10-B Student", 22, "Chemical equations and balancing", {1, 2, 4, 6, 8, 9, 11, 14, 17, 19},
              3026_000, 40),
-    "9-A": ("n", "9-A Student", 20, "Remainder and factor theorem", {2, 3, 5, 8, 10, 12, 15, 18, 19},
+    "9-A": ("n", "9-A Student", 20, "Factorisation and the factor theorem", {2, 3, 5, 8, 10, 12, 15, 18, 19},
             4026_000, 40),
 }
 NAMED = {"aarav": ("weak", 101), "diya": ("strong", 102), "kabir": ("kabir", 103)}  # all in 10-A
 
 DOUBTS = {  # chapter title -> questions students might ask (synthetic)
-    "Quadratic Equations": ["What is the discriminant?", "How do I complete the square?",
+    "Quadratic Equations": ["What is the discriminant?", "How do I form a quadratic equation from a word problem?",
                             "When does a quadratic have equal roots?", "What is the quadratic formula?",
                             "How do I solve by factorisation?", "Is this chapter coming in the board exam?"],
     "Arithmetic Progressions": ["What is the common difference?", "How do I find the nth term of an AP?",
@@ -59,7 +58,7 @@ DOUBTS = {  # chapter title -> questions students might ask (synthetic)
     "Chemical Reactions and Equations": ["Why do we balance a chemical equation?", "What is a displacement reaction?",
                                          "What is the difference between oxidation and reduction?",
                                          "How can rusting be prevented?", "What is the pH of lemon juice?"],
-    "Polynomials": ["What is the degree of a polynomial?", "What is the remainder theorem?",
+    "Polynomials": ["What is the degree of a polynomial?", "How do I factorise x^2 + 5x + 6?",
                     "How do I check if x - 2 is a factor?", "What are algebraic identities?",
                     "How do I find the zero of a linear polynomial?", "What is the Pythagoras theorem?"],
 }
@@ -74,7 +73,7 @@ def probabilities(kind: str, weak_topic: str | None, rng: random.Random) -> dict
         p = {t: 0.93 for t in BASE}
     elif kind == "kabir":
         p = {t: min(0.9, b) for t, b in BASE.items()}
-        p["Solving by completing the square"] = 0.2
+        p["Solving by factorisation"] = 0.2
     return p
 
 
@@ -120,8 +119,9 @@ def offline_answer(db, chapter_id: int, question: str) -> dict:
 
 
 def add_doubts(db, students: list[User], grade: int, rng: random.Random, how_many: int):
+    with_notes = select(Material.chapter_id)  # only the demo chapters have notes for the tutor to answer from
     chapters = list(db.scalars(select(Chapter).join(Subject, Subject.id == Chapter.subject_id)
-                               .where(Subject.grade == grade).order_by(Chapter.id)))
+                               .where(Subject.grade == grade, Chapter.id.in_(with_notes)).order_by(Chapter.id)))
     for _ in range(how_many):
         st = rng.choice(students)
         ch = rng.choice(chapters)

@@ -1,5 +1,5 @@
 SAMPLE STUDY NOTES (written for the ShikshaSetu demo - replace with the school's approved textbook)
-Class 9 Mathematics - Chapter 2: Polynomials
+Class 9 Mathematics - Chapter 2: Polynomials (RBSE / NCERT)
 
 === Page 1 ===
 Degree and types of polynomials
@@ -20,13 +20,13 @@ A zero of a polynomial p(x) is a number a such that p(a) = 0. To find the zero o
 If a polynomial is written as a product of factors, each factor gives a zero. The zeroes of (x - 1)(x + 4) are 1 and -4.
 
 === Page 3 ===
-Remainder theorem and factor theorem
+Factorisation and the factor theorem
 
-Remainder theorem: when a polynomial p(x) is divided by (x - a), the remainder is p(a). For example, when x^2 + 2x + 3 is divided by x - 1, the remainder is p(1) = 1 + 2 + 3 = 6. When x^3 + 1 is divided by x + 1, the remainder is p(-1) = -1 + 1 = 0.
-
-Factor theorem: (x - a) is a factor of p(x) if and only if p(a) = 0. So (x - 2) is a factor of p(x) exactly when p(2) = 0.
+Factor theorem: (x - a) is a factor of p(x) if and only if p(a) = 0. So (x - 2) is a factor of p(x) exactly when p(2) = 0. For example, x + 1 is a factor of x^3 + 1, because p(-1) = -1 + 1 = 0.
 
 Example: for which k is (x + 2) a factor of x^2 + kx + 6? Put x = -2: 4 - 2k + 6 = 0, so k = 5.
+
+To factorise x^2 + bx + c, find two numbers whose product is c and whose sum is b, and split the middle term. Example: x^2 + 5x + 6 = x^2 + 2x + 3x + 6 = x(x + 2) + 3(x + 2) = (x + 2)(x + 3). Check with the factor theorem: p(-2) = 4 - 10 + 6 = 0.
 
 === Page 4 ===
 Algebraic identities

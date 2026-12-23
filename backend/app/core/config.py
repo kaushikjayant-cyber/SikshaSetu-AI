@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-in-production"
     jwt_expire_minutes: int = 60 * 12
     cors_origins: str = "http://localhost:5173"
+    # The school's board and syllabus session, shown next to chapter marks (chapters come from scripts/rbse_syllabus.py)
+    board_name: str = "RBSE"
+    syllabus_session: str = "2026-27"
 
     # One key (GEMINI_API_KEY) or several (GEMINI_API_KEYS=key1,key2,key3). Keys are tried in order;
     # if one is rate-limited, down or invalid the next one takes over automatically.

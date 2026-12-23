@@ -60,6 +60,8 @@ class Chapter(Base):
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"))
     number: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(200))
+    title_hi: Mapped[str | None] = mapped_column(String(200), nullable=True)   # Hindi-medium title (RBSE books)
+    board_marks: Mapped[int | None] = mapped_column(Integer, nullable=True)    # marks in the board's theory paper
     subject: Mapped["Subject"] = relationship(back_populates="chapters")
     topics: Mapped[list["Topic"]] = relationship(back_populates="chapter")
 

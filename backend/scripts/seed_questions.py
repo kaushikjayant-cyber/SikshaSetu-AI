@@ -1,17 +1,19 @@
 """Hand-written starter questions (source='teacher', status='approved') for the demo chapters.
 
-Keys are "<subject code><grade>-<chapter number>" (see CURRICULUM in seed_demo.py).
+Keys are "<subject code><grade>-<chapter number>" (see DEMO_CHAPTERS in seed_demo.py; numbers follow the RBSE/NCERT books).
 Each tuple: (topic name, stem, [4 options], correct_index, explanation).
 Students/teachers should re-check every answer key against the school textbook.
 """
 
+FORM, NAT = "Forming and identifying quadratic equations", "Discriminant and nature of roots"
+
 QUESTIONS = {
-    "math10-1": [  # Quadratic Equations
-        ("Standard form and identifying quadratics",
+    "math10-4": [  # Quadratic Equations (RBSE topics: forming, factorisation, nature of roots)
+        (FORM,
          "Which of the following is a quadratic equation?",
          ["3x + 5 = 0", "x³ − 4x = 0", "2x² − 7x + 3 = 0", "x⁴ = 16"], 2,
          "A quadratic equation has the form ax² + bx + c = 0 with a ≠ 0, so the highest power of x is 2."),
-        ("Standard form and identifying quadratics",
+        (FORM,
          "In the equation 5x² − 3x + 7 = 0, what is the coefficient of x?",
          ["5", "−3", "7", "3"], 1,
          "In ax² + bx + c = 0 the coefficient of x is b. Here b = −3."),
@@ -23,33 +25,34 @@ QUESTIONS = {
          "What are the roots of x² + x − 12 = 0?",
          ["4 and 3", "−4 and 3", "4 and −3", "−4 and −3"], 1,
          "x² + x − 12 = (x + 4)(x − 3) = 0, so x = −4 or x = 3."),
-        ("Solving by completing the square",
-         "To solve x² + 6x = 7 by completing the square, what must be added to both sides?",
-         ["3", "6", "9", "36"], 2,
-         "Add (half of the coefficient of x)² = (6/2)² = 9 to both sides."),
-        ("Solving by completing the square",
-         "Solving x² − 4x − 5 = 0 by completing the square gives (x − 2)² = ?",
-         ["1", "5", "9", "−9"], 2,
-         "x² − 4x = 5. Add 4 to both sides: (x − 2)² = 9, so x = 5 or x = −1."),
-        ("Quadratic formula",
+        (FORM,
+         "The length of a rectangular plot is 3 m more than its breadth x m, and its area is 40 m². "
+         "Which equation does x satisfy?",
+         ["x² + 3x − 40 = 0", "x² − 3x − 40 = 0", "x² + 3x + 40 = 0", "2x + 3 = 40"], 0,
+         "Length = x + 3, so x(x + 3) = 40, which gives x² + 3x − 40 = 0."),
+        (FORM,
+         "The product of two consecutive positive integers is 132. If the smaller one is x, which equation is true?",
+         ["x² + x − 132 = 0", "x² − x − 132 = 0", "x² + 2x − 132 = 0", "x² + x + 132 = 0"], 0,
+         "The next integer is x + 1, so x(x + 1) = 132, which gives x² + x − 132 = 0."),
+        (NAT,
          "Which is the quadratic formula for ax² + bx + c = 0?",
          ["x = (−b ± √(b² − 4ac)) / 2a", "x = (b ± √(b² + 4ac)) / 2a",
           "x = (−b ± √(b² − 4ac)) / a", "x = (−b ± √(b² − 4ac)) / 2c"], 0,
          "The roots are x = (−b ± √(b² − 4ac)) / 2a."),
-        ("Quadratic formula",
+        (NAT,
          "What are the roots of x² − 2x − 1 = 0?",
          ["1 ± √2", "2 ± √2", "1 ± √3", "−1 ± √2"], 0,
          "a = 1, b = −2, c = −1. x = (2 ± √(4 + 4)) / 2 = (2 ± 2√2) / 2 = 1 ± √2."),
-        ("Discriminant and nature of roots",
+        (NAT,
          "What is the discriminant of 2x² − 4x + 3 = 0?",
          ["−8", "8", "40", "−40"], 0,
          "D = b² − 4ac = 16 − 24 = −8, which is negative, so there are no real roots."),
-        ("Discriminant and nature of roots",
+        (NAT,
          "The equation x² − 6x + 9 = 0 has:",
          ["two distinct real roots", "two equal real roots", "no real roots", "cannot be determined"], 1,
          "D = 36 − 36 = 0, so the roots are real and equal (x = 3 twice)."),
     ],
-    "math10-2": [  # Arithmetic Progressions
+    "math10-5": [  # Arithmetic Progressions
         ("Identifying an AP and common difference",
          "Which of the following lists is an arithmetic progression?",
          ["2, 4, 8, 16", "3, 6, 9, 12", "1, 4, 9, 16", "1, 2, 4, 7"], 1,
@@ -90,12 +93,12 @@ QUESTIONS = {
 # Extra approved questions that form the PRACTICE bank (not part of the chapter quizzes),
 # so targeted practice has fresh questions on every topic.
 EXTRA_QUESTIONS = {
-    "math10-1": [
-        ("Standard form and identifying quadratics",
+    "math10-4": [
+        (FORM,
          "Which of the following is NOT a quadratic equation?",
          ["x² + 2x = 0", "x(x + 1) = x² + 5", "(x − 2)(x + 3) = 0", "3x² = 12"], 1,
          "x(x + 1) = x² + 5 simplifies to x² + x = x² + 5, so x = 5. The x² terms cancel, leaving a linear equation."),
-        ("Standard form and identifying quadratics",
+        (FORM,
          "Which value is a root of x² − 3x + 2 = 0?",
          ["0", "1", "3", "−1"], 1,
          "Put x = 1: 1 − 3 + 2 = 0, so x = 1 satisfies the equation. (The other root is 2.)"),
@@ -107,32 +110,35 @@ EXTRA_QUESTIONS = {
          "What are the roots of 2x² + x − 6 = 0?",
          ["3/2 and −2", "−3/2 and 2", "3 and 2", "1/2 and −3"], 0,
          "2x² + x − 6 = (2x − 3)(x + 2) = 0, so x = 3/2 or x = −2."),
-        ("Solving by completing the square",
-         "For what value of k is x² + 8x + k a perfect square?",
-         ["4", "8", "16", "64"], 2,
-         "k = (8/2)² = 16, because x² + 8x + 16 = (x + 4)²."),
-        ("Solving by completing the square",
-         "Solving x² + 6x − 7 = 0 by completing the square gives which roots?",
-         ["1 and −7", "−1 and 7", "3 and −3", "4 and −4"], 0,
-         "x² + 6x = 7 → (x + 3)² = 16 → x + 3 = ±4 → x = 1 or x = −7."),
-        ("Quadratic formula",
+        (FORM,
+         "A mother is 24 years older than her son, whose age now is x years. In 2 years the product of their ages "
+         "will be 432. Which equation is true?",
+         ["x² + 28x − 380 = 0", "x² + 24x − 432 = 0", "x² + 28x + 380 = 0", "x² + 26x − 432 = 0"], 0,
+         "In 2 years the ages are x + 2 and x + 26, so (x + 2)(x + 26) = 432: x² + 28x + 52 = 432, "
+         "so x² + 28x − 380 = 0. (x = 10 years.)"),
+        ("Solving by factorisation",
+         "The product of two consecutive positive integers is 156. What are the integers?",
+         ["12 and 13", "11 and 12", "13 and 14", "−13 and −12"], 0,
+         "x(x + 1) = 156 gives x² + x − 156 = 0 = (x + 13)(x − 12). x must be positive, so x = 12: the integers are "
+         "12 and 13."),
+        (NAT,
          "What are the roots of x² + 4x + 1 = 0?",
          ["−2 ± √3", "2 ± √3", "−4 ± √3", "−2 ± √12"], 0,
          "x = (−4 ± √(16 − 4)) / 2 = (−4 ± 2√3) / 2 = −2 ± √3."),
-        ("Quadratic formula",
+        (NAT,
          "In the quadratic formula, what is the expression under the square root sign?",
          ["b² + 4ac", "b² − 4ac", "4ac − b", "b − 4ac"], 1,
          "The expression under the square root is b² − 4ac, called the discriminant."),
-        ("Discriminant and nature of roots",
+        (NAT,
          "What is the nature of the roots of 2x² + 3x − 5 = 0?",
          ["two distinct real roots", "two equal real roots", "no real roots", "only one root"], 0,
          "D = 9 − 4(2)(−5) = 9 + 40 = 49 > 0, so there are two distinct real roots."),
-        ("Discriminant and nature of roots",
+        (NAT,
          "For which positive value of k does x² + kx + 9 = 0 have equal roots?",
          ["3", "6", "9", "18"], 1,
          "Equal roots need D = 0: k² − 36 = 0, so k = 6 (taking k > 0)."),
     ],
-    "math10-2": [
+    "math10-5": [
         ("Identifying an AP and common difference",
          "Which of these lists is NOT an arithmetic progression?",
          ["5, 8, 11, 14", "10, 7, 4, 1", "2, 5, 9, 14", "−3, −1, 1, 3"], 2,
@@ -231,8 +237,8 @@ EXTRA_QUESTIONS["sci10-1"] = [
 ]
 
 # ---------------------------------------------------------------- Class 9 Mathematics, Ch 2
-DEG, ZER, REM, IDN = ("Degree and types of polynomials", "Zeroes of a polynomial",
-                      "Remainder and factor theorem", "Algebraic identities")
+DEG, ZER, FAC, IDN = ("Degree and types of polynomials", "Zeroes of a polynomial",
+                      "Factorisation and the factor theorem", "Algebraic identities")
 QUESTIONS["math9-2"] = [
     (DEG, "What is the degree of 5x³ − 4x² + 7?", ["0", "2", "3", "5"], 2,
      "The degree is the highest power of x, which is 3."),
@@ -244,9 +250,9 @@ QUESTIONS["math9-2"] = [
      "2x − 6 = 0 gives x = 3."),
     (ZER, "If p(x) = x² − 3x + 5, what is p(2)?", ["3", "5", "7", "1"], 0,
      "p(2) = 4 − 6 + 5 = 3."),
-    (REM, "What is the remainder when x³ + 1 is divided by x + 1?", ["0", "1", "2", "−2"], 0,
-     "By the remainder theorem the remainder is p(−1) = −1 + 1 = 0."),
-    (REM, "(x − 2) is a factor of p(x) exactly when:", ["p(2) = 0", "p(−2) = 0", "p(0) = 2", "p(2) = 2"], 0,
+    (FAC, "Which of these is a factor of x³ + 1?", ["x + 1", "x − 1", "x + 2", "x − 2"], 0,
+     "p(−1) = −1 + 1 = 0, so by the factor theorem (x + 1) is a factor of x³ + 1."),
+    (FAC, "(x − 2) is a factor of p(x) exactly when:", ["p(2) = 0", "p(−2) = 0", "p(0) = 2", "p(2) = 2"], 0,
      "Factor theorem: (x − a) is a factor of p(x) if and only if p(a) = 0."),
     (IDN, "(a + b)² is equal to:", ["a² + b²", "a² + 2ab + b²", "a² − 2ab + b²", "a² + ab + b²"], 1,
      "(a + b)² = (a + b)(a + b) = a² + 2ab + b²."),
@@ -260,9 +266,9 @@ EXTRA_QUESTIONS["math9-2"] = [
      "Each factor is zero at x = 1 and x = −4."),
     (ZER, "What is the zero of p(x) = 3x + 2?", ["2/3", "−2/3", "3/2", "−3/2"], 1,
      "3x + 2 = 0 gives x = −2/3."),
-    (REM, "What is the remainder when x² + 2x + 3 is divided by x − 1?", ["6", "2", "4", "0"], 0,
-     "Remainder = p(1) = 1 + 2 + 3 = 6."),
-    (REM, "For which k is (x + 2) a factor of x² + kx + 6?", ["5", "−5", "3", "2"], 0,
+    (FAC, "x² + 5x + 6 factorises as:", ["(x + 2)(x + 3)", "(x − 2)(x − 3)", "(x + 1)(x + 6)", "(x + 2)(x − 3)"], 0,
+     "Find two numbers with product 6 and sum 5: 2 and 3. So x² + 5x + 6 = (x + 2)(x + 3)."),
+    (FAC, "For which k is (x + 2) a factor of x² + kx + 6?", ["5", "−5", "3", "2"], 0,
      "p(−2) = 4 − 2k + 6 = 0 gives k = 5."),
     (IDN, "Using (a + b)(a − b) = a² − b², what is 103 × 97?", ["9991", "10009", "9999", "9901"], 0,
      "103 × 97 = (100 + 3)(100 − 3) = 10000 − 9 = 9991."),

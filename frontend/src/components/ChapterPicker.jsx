@@ -1,11 +1,12 @@
 import { useEffect, useId } from 'react'
 import { useApi } from '../hooks/useApi'
+import { defaultChapterId, noNotes } from './doubts/format'
 
-// Dropdown of every chapter (grouped by subject). Calls onChange(chapterId) with the first chapter by default.
+// Dropdown of every chapter (grouped by subject). Calls onChange(chapterId) with the first chapter that has notes.
 // Used by teacher pages (question bank, materials) and the student doubt launcher.
 export default function ChapterPicker({ value, onChange, label = 'Chapter', compact = false, fullWidth = false, className = '' }) {
   const { data: subjects } = useApi('/subjects')
-  const first = subjects?.[0]?.chapters?.[0]?.id
+  const first = subjects ? defaultChapterId(subjects) : null
   const id = useId()
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export default function ChapterPicker({ value, onChange, label = 'Chapter', comp
         {!subjects && <option value="">Loading chapters…</option>}
         {subjects?.map((s) => (
           <optgroup key={s.id} label={`${s.name} (Class ${s.grade})`}>
-            {s.chapters.map((c) => <option key={c.id} value={c.id}>{c.number}. {c.title}</option>)}
+            {s.chapters.map((c) => <option key={c.id} value={c.id}>{c.number}. {c.title}{noNotes(c)}</option>)}
           </optgroup>
         ))}
       </select>

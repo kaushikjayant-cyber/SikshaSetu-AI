@@ -19,7 +19,8 @@ app.add_middleware(
 # Local dev convenience: create tables if they don't exist (SQLite or a fresh DB).
 # On Supabase, run backend/schema.sql instead.
 Base.metadata.create_all(engine)
-add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"}})  # added 21 Dec 2026 (number variants, admin switch-off)
+add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"},
+                     "chapters": {"title_hi": "VARCHAR(200)", "board_marks": "INTEGER"}})  # 21 Dec 2026: number variants, admin switch-off; 24 Dec 2026: RBSE chapter details
 
 app.include_router(auth.router)
 app.include_router(catalog.router)

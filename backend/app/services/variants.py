@@ -145,44 +145,25 @@ def root_check(rng):
                f"Put x = {n(r1)}: the left side becomes 0.", coeffs=(1, b, c), answer=r1)
 
 
-def complete_square_add(rng):
-    b = rng.choice((6, 8, 10, 12, 14)) * rng.choice((1, -1))
-    rhs, h = rng.randint(2, 20), b // 2
-    return _mc(rng, f"To solve {poly(1, b, 0)} = {rhs} by completing the square, what must be added to both sides?",
-               n(h * h), [n(abs(h)), n(abs(b)), n(b * b)],
-               f"Add (half of the coefficient of x)² = ({n(b)}/2)² = {h * h} to both sides.", b=b, answer=h * h)
+def rect_area_equation(rng):
+    k, x = rng.randint(1, 9), rng.randint(3, 15)
+    area = x * (x + k)
+    return _mc(rng, f"The length of a rectangular plot is {k} m more than its breadth x m, and its area is {area} m². "
+               "Which equation does x satisfy?",
+               f"{poly(1, k, -area)} = 0", [f"{poly(1, -k, -area)} = 0", f"{poly(1, k, area)} = 0", f"2x + {k} = {area}"],
+               f"Length = x + {k}, so x(x + {k}) = {area}, which gives {poly(1, k, -area)} = 0. (x = {x} m.)",
+               k=k, area=area, x=x)
 
 
-def perfect_square_k(rng):
-    b = rng.choice((6, 8, 10, 12, 14, 16)) * rng.choice((1, -1))
-    h = b // 2
-    return _mc(rng, f"For what value of k is {poly(1, b, 0)} + k a perfect square?",
-               n(h * h), [n(abs(h)), n(abs(b)), n(b * b)],
-               f"k = ({n(b)}/2)² = {h * h}, because {poly(1, b, h * h)} = ({fac(-h)})².", b=b, answer=h * h)
-
-
-def complete_square_form(rng):
-    h = nz(rng, 1, 6)
-    k = rng.randint(abs(h) + 1, 9)
-    c = k * k - h * h
-    return _mc(rng, f"Solving {poly(1, -2 * h, -c)} = 0 by completing the square gives ({fac(h)})² = ?",
-               n(k * k), [n(c), n(c - h * h), n(-k * k)],
-               f"{poly(1, -2 * h, 0)} = {c}. Add {h * h} to both sides: ({fac(h)})² = {k * k}, "
-               f"so x = {n(h + k)} or x = {n(h - k)}.", h=h, c=c, answer=k * k)
-
-
-def complete_square_roots(rng):
-    h, k = nz(rng, 1, 6), rng.randint(1, 8)
-    if k == abs(h):
-        raise _Retry
-    c = h * h - k * k
-    r1, r2 = -h + k, -h - k
-    if len({frozenset((r1, r2)), frozenset((-r1, -r2)), frozenset((h, -h)), frozenset((k, -k))}) != 4:
-        raise _Retry
-    return _mc(rng, f"Solving {poly(1, 2 * h, c)} = 0 by completing the square gives which roots?",
-               _pair(r1, r2), [_pair(-r1, -r2), _pair(h, -h), _pair(k, -k)],
-               f"{poly(1, 2 * h, 0)} = {n(-c)} → ({fac(-h)})² = {k * k} → {fac(-h)} = ±{k} → "
-               f"x = {n(r1)} or x = {n(r2)}.", coeffs=(1, 2 * h, c), roots=(r1, r2))
+def consecutive_product(rng):
+    x = rng.randint(5, 25)
+    prod = x * (x + 1)
+    return _mc(rng, f"The product of two consecutive positive integers is {prod}. If the smaller one is x, "
+               "which equation is true?",
+               f"{poly(1, 1, -prod)} = 0", [f"{poly(1, -1, -prod)} = 0", f"{poly(1, 2, -prod)} = 0",
+                                           f"{poly(1, 1, prod)} = 0"],
+               f"The next integer is x + 1, so x(x + 1) = {prod}, which gives {poly(1, 1, -prod)} = 0. "
+               f"(The integers are {x} and {x + 1}.)", x=x, prod=prod)
 
 
 def roots_surd(rng):
@@ -413,20 +394,44 @@ def evaluate_poly(rng):
                f"p({n(t)}) = {t * t} {pm(b * t)} {pm(c)} = {n(val)}.", coeffs=(1, b, c), x=t, answer=val)
 
 
-def remainder(rng):
+def factor_check(rng):
     if rng.random() < 0.5:
-        coeffs = (1, 0, 0, nz(rng, 1, 9))                      # like x³ + 1
+        a = nz(rng, 1, 3)
+        coeffs, roots = (1, 0, 0, -a ** 3), {a}                  # like x³ + 1: its only real zero is a
     else:
-        coeffs = (1, nz(rng, 1, 5), nz(rng, 1, 9))             # like x² + 2x + 3
-    a = nz(rng, 1, 3)
-    val = evaluate(coeffs, a)
+        a, s = nz(rng, 1, 6), nz(rng, 1, 6)
+        coeffs, roots = (1, -(a + s), a * s), {a, s}             # like x² − 5x + 6
+    pool = sorted({v for v in range(-6, 7) if v and v not in roots})
+    wrong = [w for w in dict.fromkeys((-a, 2 * a, -2 * a, a + 1, a - 1)) if w in pool]
+    if len(wrong) < 3:
+        raise _Retry
+    wrong = rng.sample(wrong, 3)
     deg = len(coeffs) - 1
     parts = [c * a ** (deg - i) for i, c in enumerate(coeffs) if c]
     working = n(parts[0]) + "".join(f" {pm(v)}" for v in parts[1:])
-    return _mc(rng, f"What is the remainder when {poly(*coeffs)} is divided by {fac(a)}?",
-               n(val), [n(evaluate(coeffs, -a)), n(coeffs[-1]), n(-val)],
-               f"By the remainder theorem the remainder is p({n(a)}) = {working} = {n(val)}.",
-               coeffs=coeffs, x=a, answer=val)
+    return _mc(rng, f"Which of these is a factor of {poly(*coeffs)}?",
+               fac(a), [fac(w) for w in wrong],
+               f"p({n(a)}) = {working} = 0, so by the factor theorem ({fac(a)}) is a factor of {poly(*coeffs)}.",
+               coeffs=coeffs, answer=a, not_factors=wrong)
+
+
+def factorise_quadratic(rng):
+    r, s = nz(rng, 1, 7), nz(rng, 1, 7)
+    if r == s or r == -s:
+        raise _Retry
+    coeffs = (1, -(r + s), r * s)                                  # (x − r)(x − s)
+
+    def prod(p, q):
+        p, q = sorted((p, q), key=lambda v: (abs(v), v))     # (x + 2)(x + 3), (x − 2)(x + 5)
+        return f"({fac(p)})({fac(q)})"
+
+    candidates = [(-r, -s), (r, -s), (1, r * s)]
+    wrong = [prod(p, q) for p, q in candidates if (p + q, p * q) != (r + s, r * s)]
+    if len(wrong) < 3:
+        raise _Retry
+    return _mc(rng, f"{poly(*coeffs)} factorises as:", prod(r, s), wrong,
+               f"Find two numbers with product {n(r * s)} and sum {n(-(r + s))}: {n(-r)} and {n(-s)}. "
+               f"So {poly(*coeffs)} = {prod(r, s)}.", coeffs=coeffs, roots=(r, s))
 
 
 def factor_theorem(rng):
@@ -479,11 +484,10 @@ def factorise_diff_squares(rng):
 
 
 GENERATORS = {f.__name__: f for f in (
-    coef_of_x, roots_monic, roots_nonmonic, root_check, complete_square_add, perfect_square_k, complete_square_form,
-    complete_square_roots, roots_surd, discriminant_value, nature_of_roots, nature_of_roots_2, equal_roots_k,
+    coef_of_x, roots_monic, roots_nonmonic, root_check, rect_area_equation, consecutive_product, roots_surd, discriminant_value, nature_of_roots, nature_of_roots_2, equal_roots_k,
     ap_identify, ap_not_identify, ap_common_diff, ap_first_and_d, ap_nth_term, ap_nth_ad, ap_which_term, ap_sum_seq,
     ap_sum_ad, sum_naturals, ap_savings_nth, ap_savings_sum, ap_ladder, ap_seats,
-    poly_degree, zero_linear, zero_linear_frac, evaluate_poly, remainder, factor_theorem, coef_x2, zeros_factored,
+    poly_degree, zero_linear, zero_linear_frac, evaluate_poly, factor_check, factorise_quadratic, factor_theorem, coef_x2, zeros_factored,
     factor_k, diff_squares_product, factorise_diff_squares,
 )}
 
@@ -505,16 +509,16 @@ SEED_VARIANTS = {
     "In the equation 5x² − 3x + 7 = 0, what is the coefficient of x?": "coef_of_x",
     "What are the roots of x² − 5x + 6 = 0?": "roots_monic",
     "What are the roots of x² + x − 12 = 0?": "roots_monic",
-    "To solve x² + 6x = 7 by completing the square, what must be added to both sides?": "complete_square_add",
-    "Solving x² − 4x − 5 = 0 by completing the square gives (x − 2)² = ?": "complete_square_form",
+    "The length of a rectangular plot is 3 m more than its breadth x m, and its area is 40 m². "
+    "Which equation does x satisfy?": "rect_area_equation",
+    "The product of two consecutive positive integers is 132. If the smaller one is x, which equation is true?":
+        "consecutive_product",
     "What are the roots of x² − 2x − 1 = 0?": "roots_surd",
     "What is the discriminant of 2x² − 4x + 3 = 0?": "discriminant_value",
     "The equation x² − 6x + 9 = 0 has:": "nature_of_roots",
     "Which value is a root of x² − 3x + 2 = 0?": "root_check",
     "What are the roots of x² − 7x + 12 = 0?": "roots_monic",
     "What are the roots of 2x² + x − 6 = 0?": "roots_nonmonic",
-    "For what value of k is x² + 8x + k a perfect square?": "perfect_square_k",
-    "Solving x² + 6x − 7 = 0 by completing the square gives which roots?": "complete_square_roots",
     "What are the roots of x² + 4x + 1 = 0?": "roots_surd",
     "What is the nature of the roots of 2x² + 3x − 5 = 0?": "nature_of_roots_2",
     "For which positive value of k does x² + kx + 9 = 0 have equal roots?": "equal_roots_k",
@@ -543,12 +547,12 @@ SEED_VARIANTS = {
     "What is the degree of 5x³ − 4x² + 7?": "poly_degree",
     "What is the zero of p(x) = 2x − 6?": "zero_linear",
     "If p(x) = x² − 3x + 5, what is p(2)?": "evaluate_poly",
-    "What is the remainder when x³ + 1 is divided by x + 1?": "remainder",
+    "Which of these is a factor of x³ + 1?": "factor_check",
     "(x − 2) is a factor of p(x) exactly when:": "factor_theorem",
     "What is the coefficient of x² in 3x³ − 2x² + x?": "coef_x2",
     "What are the zeroes of p(x) = (x − 1)(x + 4)?": "zeros_factored",
     "What is the zero of p(x) = 3x + 2?": "zero_linear_frac",
-    "What is the remainder when x² + 2x + 3 is divided by x − 1?": "remainder",
+    "x² + 5x + 6 factorises as:": "factorise_quadratic",
     "For which k is (x + 2) a factor of x² + kx + 6?": "factor_k",
     "Using (a + b)(a − b) = a² − b², what is 103 × 97?": "diff_squares_product",
     "x² − 16 factorises as:": "factorise_diff_squares",

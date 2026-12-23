@@ -1,5 +1,5 @@
 SAMPLE STUDY NOTES (written for the ShikshaSetu demo - replace with the school's approved textbook)
-Class 10 Mathematics - Chapter 1: Quadratic Equations
+Class 10 Mathematics - Chapter 4: Quadratic Equations (RBSE / NCERT)
 
 === Page 1 ===
 Introduction to quadratic equations
@@ -22,20 +22,20 @@ Example 2: Solve 2x^2 - 7x + 3 = 0. Here a times c is 6 and b is -7, so we split
 Example 3: Solve x^2 + x - 12 = 0. The numbers with product -12 and sum 1 are 4 and -3. So (x + 4)(x - 3) = 0 and the roots are x = -4 and x = 3.
 
 === Page 3 ===
-Solving a quadratic equation by completing the square
+Forming a quadratic equation from a word problem
 
-When an equation does not factorise easily, we can complete the square. The idea is to write the left side as a perfect square. For x^2 + bx, we add (b/2)^2, which is the square of half the coefficient of x, to both sides.
+Many situations lead to a quadratic equation. Choose a letter, usually x, for the unknown quantity, write the other quantities in terms of x, and use the condition given in the problem to form an equation. Then bring every term to one side to get the standard form ax^2 + bx + c = 0.
 
-Example: Solve x^2 + 6x = 7. Half of 6 is 3, and 3 squared is 9. Add 9 to both sides: x^2 + 6x + 9 = 16, so (x + 3)^2 = 16. Taking square roots, x + 3 = 4 or x + 3 = -4, so x = 1 or x = -7.
+Example: The length of a rectangular plot is 3 m more than its breadth and its area is 40 m^2. If the breadth is x m, the length is (x + 3) m, so x(x + 3) = 40, which gives x^2 + 3x - 40 = 0. Factorising, (x + 8)(x - 5) = 0. A breadth cannot be negative, so the breadth is 5 m and the length is 8 m.
 
-Example: Solve x^2 - 4x - 5 = 0. Move the constant: x^2 - 4x = 5. Half of -4 is -2 and its square is 4. Adding 4 to both sides gives (x - 2)^2 = 9. So x - 2 = 3 or x - 2 = -3, giving x = 5 or x = -1.
+Example: The product of two consecutive positive integers is 132. If the smaller integer is x, the next one is x + 1, so x(x + 1) = 132, which gives x^2 + x - 132 = 0. Since (x + 12)(x - 11) = 0 and x must be positive, the integers are 11 and 12.
 
-If the coefficient of x^2 is not 1, first divide the whole equation by a. For 2x^2 - 7x + 3 = 0 divide by 2 to get x^2 - (7/2)x + 3/2 = 0, then complete the square to find x = 3 or x = 1/2.
+Always check the roots against the situation: a length, an age or a number of people cannot be negative.
 
 === Page 4 ===
 The quadratic formula
 
-The roots of ax^2 + bx + c = 0 (a not equal to 0) are given by the quadratic formula: x = (-b + sqrt(b^2 - 4ac)) / 2a and x = (-b - sqrt(b^2 - 4ac)) / 2a, usually written x = (-b plus or minus sqrt(b^2 - 4ac)) / 2a. The formula is obtained by completing the square on the general equation, and it works for every quadratic equation whether or not it can be factorised.
+The roots of ax^2 + bx + c = 0 (a not equal to 0) are given by the quadratic formula: x = (-b + sqrt(b^2 - 4ac)) / 2a and x = (-b - sqrt(b^2 - 4ac)) / 2a, usually written x = (-b plus or minus sqrt(b^2 - 4ac)) / 2a. It works for every quadratic equation, whether or not it can be factorised.
 
 Example: Solve x^2 - 2x - 1 = 0. Here a = 1, b = -2 and c = -1. Then b^2 - 4ac = 4 + 4 = 8, so x = (2 plus or minus sqrt(8)) / 2 = (2 plus or minus 2 sqrt(2)) / 2 = 1 plus or minus sqrt(2). The roots are 1 + sqrt(2) and 1 - sqrt(2).
 

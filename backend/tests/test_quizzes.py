@@ -2,16 +2,17 @@ import json
 
 
 def first_quiz_id(client, auth):
-    subjects = client.get("/subjects", headers=auth("aarav")).json()
-    chapter_id = subjects[0]["chapters"][0]["id"]
-    chapter = client.get(f"/chapters/{chapter_id}", headers=auth("aarav")).json()
+    chapter = client.get("/chapters/1", headers=auth("aarav")).json()  # Class 10 Maths, Ch 4 Quadratic Equations
     return chapter["quizzes"][0]["id"]
 
 
 def test_catalog_has_demo_chapters(client, auth):
     subjects = client.get("/subjects", headers=auth("aarav")).json()
     assert subjects[0]["name"] == "Mathematics"
-    assert len(subjects[0]["chapters"]) == 2
+    maths = subjects[0]["chapters"]
+    assert [c["number"] for c in maths] == list(range(1, 15))           # all 14 RBSE Class 10 Maths chapters, in order
+    assert [(c["id"], c["number"], c["title"]) for c in maths if c["id"] <= 2] == [
+        (1, 4, "Quadratic Equations"), (2, 5, "Arithmetic Progressions")]
 
 
 def test_quiz_does_not_expose_answer_key(client, auth):

@@ -85,6 +85,19 @@ function SubjectCards({ ov }) {
   )
 }
 
+// A chapter counts once any student has answered a question in it; the rest of the syllabus is one line.
+const answered = (c) => c.topics.some((t) => t.answered > 0)
+
+function NotStarted({ chapters }) {
+  if (chapters.length === 0) return null
+  return (
+    <p className="px-5 py-3 text-xs text-slate-500">
+      <span className="font-semibold text-slate-600">No answers yet</span> in {chapters.length} chapter{chapters.length === 1 ? '' : 's'}:{' '}
+      {chapters.map((c) => `Ch ${c.number}`).join(', ')}
+    </p>
+  )
+}
+
 // Topic status grouped by subject → chapter. Each row: accuracy + a stacked bar of how many students are in each status.
 function TopicHeatmap({ ov }) {
   const bySubject = []
@@ -101,7 +114,7 @@ function TopicHeatmap({ ov }) {
       {bySubject.map((s) => (
         <div key={s.id} className="border-t border-slate-100 first:border-t-0">
           <h3 className="bg-slate-50 px-5 py-2 text-xs font-bold uppercase tracking-wide text-slate-600">{s.name}</h3>
-          {s.chapters.map((c) => (
+          {s.chapters.filter(answered).map((c) => (
             <div key={c.id} className="px-5 py-3">
               <h4 className="text-sm font-semibold text-slate-800">Ch. {c.number} · {c.title}</h4>
               <table className="mt-2 w-full text-left text-sm">
@@ -134,6 +147,7 @@ function TopicHeatmap({ ov }) {
               </table>
             </div>
           ))}
+          <NotStarted chapters={s.chapters.filter((c) => !answered(c))} />
         </div>
       ))}
     </SectionCard>
