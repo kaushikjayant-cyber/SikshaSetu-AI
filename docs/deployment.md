@@ -7,7 +7,9 @@ One Vercel project serves everything from one address: the website at `/` and th
 which uses [Vercel Services](https://vercel.com/docs/services), a beta feature). Supabase holds the data, including uploaded files.
 
 ## 1. Database: Supabase
-1. Create a project at supabase.com. Region: **South Asia (Mumbai)**, next to the API. Save the database password.
+1. Create a project at supabase.com. Save the database password. The current project is in
+   Paris (`eu-west-3`), so `vercel.json` runs the API there too (`cdg1`). If the database moves, change `regions` to match
+   (Mumbai is `bom1`): the API must sit next to the database, or every page gets slow.
 2. *Connect* > **Transaction pooler** (port 6543): copy the address and put the password in it.
 3. On your computer, fill the database. The script asks for the address and a password for the demo accounts:
    ```powershell
