@@ -16,13 +16,18 @@ self-signup on purpose. Admins create them on the School admin page.
 ## Syllabus (RBSE)
 Most students are on the Rajasthan Board, so the app follows the **RBSE 2026-27 syllabus** for Classes 9 and 10, Maths and Science.
 RBSE prescribes the NCERT books for these subjects, so chapter numbers match the books.
-- Every chapter is seeded with its RBSE topics, Hindi title and its marks in the board's theory paper (Class 10: 80, Class 9: 100).
+- The app holds **3 chapters per subject, 2 topics per chapter and 5 questions per topic** (120 questions):
+  Class 10 Maths Ch 4, 5, 13; Class 10 Science Ch 1, 5, 9; Class 9 Maths Ch 2, 4, 11; Class 9 Science Ch 5, 6, 7.
+  They are in `BANK` in `backend/scripts/seed_questions.py`; add a chapter or topic there to grow the app.
+- **The starter questions were written with AI** (the question bank labels them "AI-written"). A teacher should check every
+  answer key against the textbook before real use.
+- Each chapter quiz has all 10 of its questions, and topic practice uses the same 5 per topic until teachers add more.
+- The full RBSE chapter and topic list is kept with Hindi titles and theory-paper marks (Class 10: 80, Class 9: 100).
   The data lives in `backend/scripts/rbse_syllabus.py`, taken from the board's own PDFs
   (rajeduboard.rajasthan.gov.in → Syllabus: `09_2027.pdf`, `10_2027.pdf`). **Check it against the new PDF every session**:
   the board revises topics and marks most years. `test_syllabus.py` checks that the marks add up to the paper total.
-- Four demo chapters have a quiz, a practice bank and sample notes: Class 10 Maths Ch 4 Quadratic Equations and Ch 5 Arithmetic
-  Progressions, Class 10 Science Ch 1 Chemical Reactions and Equations, Class 9 Maths Ch 2 Polynomials. Every other chapter is
-  ready for the teacher's own notes and questions; until then students see it under "Rest of the syllabus".
+- Four chapters also have sample notes for the AI tutor: Class 10 Maths Ch 4 and 5, Class 10 Science Ch 1, Class 9 Maths Ch 2.
+  For the other eight, a teacher needs to upload notes before the tutor can answer.
 - Following RBSE, Quadratic Equations has no "completing the square" topic (the syllabus lists forming equations, factorisation
   and nature of roots) and Class 9 Polynomials has no remainder theorem (factorisation and the factor theorem instead).
 - Classes 11 and 12 are not seeded yet: their RBSE syllabus PDFs are on the same page. Add them to `rbse_syllabus.py` the same way.

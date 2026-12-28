@@ -1,7 +1,6 @@
 """The seeded curriculum follows the RBSE 2026-27 syllabus (scripts/rbse_syllabus.py)."""
 from scripts.rbse_syllabus import SYLLABUS
-from scripts.seed_demo import DEMO_CHAPTERS
-from scripts.seed_questions import EXTRA_QUESTIONS, QUESTIONS
+from scripts.seed_questions import BANK, rows
 
 # Theory-paper totals from the board's syllabus PDFs: Class 10 = 80 (+20 sessional), Class 9 = 100.
 PAPER_TOTAL = {10: 80, 9: 100}
@@ -18,11 +17,20 @@ def test_chapters_are_numbered_like_the_textbook_and_complete():
         assert all(c[1] and c[2] and c[4] for c in chapters), key   # English title, Hindi title, topics
 
 
-def test_every_demo_question_is_tagged_with_a_syllabus_topic():
-    for key, subject, grade, number, _ in DEMO_CHAPTERS:
-        topics = next(c[4] for c in SYLLABUS[(subject, grade)] if c[0] == number)
-        tagged = {row[0] for row in QUESTIONS.get(key, []) + EXTRA_QUESTIONS.get(key, [])}
-        assert tagged and tagged <= set(topics), (key, tagged - set(topics))
+def test_three_chapters_two_topics_five_questions():
+    assert set(BANK) == set(SYLLABUS)
+    for key, chapters in BANK.items():
+        assert len(chapters) == 3, key
+        for number, topics in chapters.items():
+            assert set(topics) <= set(next(c[4] for c in SYLLABUS[key] if c[0] == number)), (key, number)
+            assert [len(q) for q in topics.values()] == [5, 5], (key, number)
+
+
+def test_questions_are_well_formed_and_answers_are_spread_out():
+    every = [q for (name, grade), chapters in BANK.items() for number in chapters for q in rows(name, grade, number)]
+    assert len(every) == len({q[1] for q in every}) == 120
+    assert all(len(set(options)) == 4 and why for _, _, options, _, why in every)
+    assert all(sum(q[3] == i for q in every) >= 15 for i in range(4))     # no favourite answer position
 
 
 def test_out_of_syllabus_topics_are_gone():
@@ -37,7 +45,6 @@ def test_catalog_shows_rbse_chapter_details(client, auth):
     quad = next(c for c in maths["chapters"] if c["number"] == 4)
     assert quad["title"] == "Quadratic Equations" and quad["title_hi"] == "द्विघात समीकरण" and quad["board_marks"] == 4
     chapter = client.get(f"/chapters/{quad['id']}", headers=auth("aarav")).json()
-    assert [t["name"] for t in chapter["topics"]] == [
-        "Forming and identifying quadratic equations", "Solving by factorisation", "Discriminant and nature of roots"]
+    assert [t["name"] for t in chapter["topics"]] == ["Solving by factorisation", "Discriminant and nature of roots"]
     me = client.get("/me/subjects", headers=auth("aarav")).json()
     assert next(c for s in me for c in s["chapters"] if c["id"] == quad["id"])["board_marks"] == 4

@@ -28,14 +28,18 @@ IST_OFFSET = timedelta(hours=5, minutes=30)
 
 # base probability that a typical student answers a question on this topic correctly
 BASE = {
-    "Forming and identifying quadratic equations": 0.80, "Solving by factorisation": 0.72,
-    "Discriminant and nature of roots": 0.74,
-    "Identifying an AP and common difference": 0.88, "nth term of an AP": 0.78,
-    "Sum of first n terms": 0.66, "Word problems on AP": 0.60,
+    "Solving by factorisation": 0.72, "Discriminant and nature of roots": 0.74,
+    "nth term of an AP": 0.78, "Sum of first n terms": 0.66,
+    "Mean of grouped data": 0.74, "Mode of grouped data": 0.82,
     "Chemical equations and balancing": 0.80, "Types of chemical reactions": 0.72,
-    "Oxidation and reduction": 0.64, "Corrosion and rancidity": 0.86,
-    "Degree and types of polynomials": 0.86, "Zeroes of a polynomial": 0.76,
-    "Factorisation and the factor theorem": 0.74, "Algebraic identities": 0.70,
+    "Nutrition": 0.82, "Respiration": 0.74,
+    "Reflection and spherical mirrors": 0.70, "Refraction and refractive index": 0.68,
+    "Zeroes of a polynomial": 0.76, "Factorisation and the factor theorem": 0.74,
+    "Linear equations": 0.80, "Solution of a linear equation": 0.78,
+    "Surface area of a right circular cone": 0.72, "Volume of a right circular cone": 0.70,
+    "Structural organisation of a cell": 0.82, "Cell organelles": 0.80,
+    "Plant tissues": 0.72, "Animal tissues": 0.76,
+    "Speed, velocity and acceleration": 0.76, "Equations of motion": 0.66,
 }
 
 # class -> (username prefix, display prefix, how many, weak topic, weak student numbers, seed base, max days back)

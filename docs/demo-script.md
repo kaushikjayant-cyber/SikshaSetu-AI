@@ -11,10 +11,10 @@
 | 4 | 1:00 | *Only if the AI key is working (not the "busy" note):* switch to हिन्दी and ask again | "With the AI key on, the tutor answers in Hindi." |
 | 5 | 1:10 | Ask: *Who won the cricket world cup in 2011?* | "If it isn't in the approved material, the tutor says so instead of guessing." Point at **My doubts**: every question is saved for revision. |
 | 6 | 1:30 | Any page → floating **Ask a doubt** button | "Doubts can be asked from anywhere, without leaving the page." Close it. |
-| 7 | 1:40 | **My progress** | "*Discriminant and nature of roots* — **Needs support**, 2 of 6 correct across 3 quizzes. We always show the evidence." |
+| 7 | 1:40 | **My progress** | "*Discriminant and nature of roots* — **Needs support**, 3 of 10 correct across 2 quizzes. We always show the evidence." |
 | 8 | 1:55 | **Practise this topic**, answer 2–3 questions | "A short practice set on exactly that topic." |
 | 9 | 2:15 | Other window: log in as **teacher1** → Overview | "One teacher, three classes, all synthetic: 70 students. Each class card shows its average and its class-wide gap." |
-| 10 | 2:35 | Sidebar → **Class 10-A** → **Learning gaps** tab | "12 of 28 students need support on the discriminant — a class-wide gap, not one student's problem. Here is the evidence and a suggested intervention." |
+| 10 | 2:35 | Sidebar → **Class 10-A** → **Learning gaps** tab | "13 of 28 students need support on the discriminant — a class-wide gap, not one student's problem. Here is the evidence and a suggested intervention." |
 | 11 | 2:55 | **Plan it** | "It only *suggests*. The teacher decides." |
 | 12 | 3:05 | **Doubts** tab | "What the class asked the tutor, anonymous: which chapters confuse them and which questions the notes could not answer — a hint to add material." |
 | 13 | 3:25 | **Students** tab → **Aarav (demo)** | "Every label is backed by evidence the teacher can check." |
@@ -32,7 +32,7 @@
 
 ## Claims you may make (all measured in `pytest`)
 - Tutor test set: 12 of 12 in-material questions answered with the right page cited; 6 of 6 out-of-material questions declined (offline mode).
-- 304 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
+- 305 automated backend tests pass, including a sweep proving every API route requires login and respects roles.
 ## Claims you must NOT make
 - Any accuracy, learning-improvement or time-saving percentage. Nothing like that has been measured.
 - That it was tested with real students, or with live Gemini, or deployed.

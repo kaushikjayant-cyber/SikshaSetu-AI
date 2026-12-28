@@ -10,7 +10,7 @@ def test_catalog_has_demo_chapters(client, auth):
     subjects = client.get("/subjects", headers=auth("aarav")).json()
     assert subjects[0]["name"] == "Mathematics"
     maths = subjects[0]["chapters"]
-    assert [c["number"] for c in maths] == list(range(1, 15))           # all 14 RBSE Class 10 Maths chapters, in order
+    assert [c["number"] for c in maths] == [4, 5, 13]           # RBSE textbook numbers, in order
     assert [(c["id"], c["number"], c["title"]) for c in maths if c["id"] <= 2] == [
         (1, 4, "Quadratic Equations"), (2, 5, "Arithmetic Progressions")]
 
