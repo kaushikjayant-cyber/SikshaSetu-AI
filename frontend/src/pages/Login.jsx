@@ -11,6 +11,8 @@ const DEMO_ACCOUNTS = [
   ['Admin', [['admin1', 'Whole school']]],
 ]
 
+const SCHOOL_NAME = 'PM SHRI Govt. Senior Sec. School, Jodkiya'
+
 const POINTS = [
   ['radar', 'See topic-level gaps early'],
   ['bot', 'A tutor that cites its source'],
@@ -71,7 +73,7 @@ export default function Login() {
         </Link>
 
         <div className="relative max-w-md">
-          <h2 className="font-display text-4xl font-bold leading-tight text-white">A smarter way to learn.<br />A better way to teach.</h2>
+          <h2 className="text-balance font-display text-4xl font-bold leading-tight text-white">{SCHOOL_NAME}</h2>
           <ul className="mt-8 space-y-4">
             {POINTS.map(([icon, title]) => (
               <li key={title} className="flex items-center gap-3 font-medium text-brand-50">

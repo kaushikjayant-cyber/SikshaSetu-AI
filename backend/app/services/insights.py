@@ -280,10 +280,12 @@ def chapters_with_notes(db: Session) -> set[int]:
     return set(db.scalars(select(Material.chapter_id).where(Material.status == "ready").distinct()))
 
 
+BOARD_PAPER_MARKS = {9: 100, 10: 80}  # RBSE theory papers, Maths and Science (2026-27 syllabus)
+
+
 def board_info(subject: Subject) -> dict:
-    """Board name, session and the theory-paper total the chapter marks add up to (80 for RBSE Class 10)."""
-    total = sum(c.board_marks or 0 for c in subject.chapters)
-    return {"board": settings.board_name, "session": settings.syllabus_session, "board_total": total or None}
+    """Board name, session and the marks of the whole theory paper (the app may hold only some of its chapters)."""
+    return {"board": settings.board_name, "session": settings.syllabus_session, "board_total": BOARD_PAPER_MARKS.get(subject.grade)}
 
 
 CALENDAR_WEEKS = 26

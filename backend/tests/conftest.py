@@ -1,6 +1,7 @@
 import os
 
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"  # resolved to backend/test.db
+# resolved to backend/test.db; set TEST_DATABASE_URL to run parts of the suite side by side, each on its own database
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "sqlite:///./test.db")
 os.environ["GEMINI_API_KEY"] = ""  # tests never call the real AI service
 os.environ["GEMINI_API_KEYS"] = ""
 

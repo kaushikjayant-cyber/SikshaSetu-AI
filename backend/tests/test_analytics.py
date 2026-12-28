@@ -10,8 +10,8 @@ from app.services.analytics import classify
 from scripts import seed_demo
 
 NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
-DISCRIMINANT = 3  # topic id in the seed data (Class 10 Maths Ch 4: "Discriminant and nature of roots")
-FACTORISATION = 2  # a topic the test students never answer
+DISCRIMINANT = 2  # topic id in the seed data (Class 10 Maths Ch 4: "Discriminant and nature of roots")
+FACTORISATION = 1  # a topic the test students never answer
 
 
 def rows(pattern, attempts=2):

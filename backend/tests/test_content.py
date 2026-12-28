@@ -9,7 +9,7 @@ GOOD = {"stem": "What is the value of b^2 - 4ac called?", "options": ["Root", "D
 
 
 def new_q(**over):
-    body = {"chapter_id": 1, "topic_id": 3, "stem": "What is the discriminant of x^2 + 2x + 1?",
+    body = {"chapter_id": 1, "topic_id": 2, "stem": "What is the discriminant of x^2 + 2x + 1?",
             "options": ["0", "1", "2", "4"], "correct_index": 0, "explanation": "4 - 4 = 0", "difficulty": "easy"}
     body.update(over)
     return body
@@ -41,7 +41,7 @@ def test_manual_question_lifecycle_draft_hidden_until_approved(client, auth):
     assert r.status_code == 201 and r.json()["status"] == "draft"
     qid = r.json()["id"]
 
-    practice = client.post("/me/practice", json={"topic_id": 3}, headers=auth("aarav")).json()
+    practice = client.post("/me/practice", json={"topic_id": 2}, headers=auth("aarav")).json()
     quiz = client.get(f"/quizzes/{practice['quiz_id']}", headers=auth("aarav")).json()
     assert qid not in [q["id"] for q in quiz["questions"]]  # drafts never reach students
 
@@ -74,20 +74,20 @@ def test_cannot_approve_without_explanation(client, auth):
 def test_cannot_delete_answered_question(client, auth):
     t = auth("teacher1")
     questions = client.get("/teacher/questions?chapter_id=1&status=approved", headers=t).json()
-    answered = next(q for q in questions if q["stem"].startswith("Which of the following is a quadratic"))
+    answered = next(q for q in questions if q["stem"].startswith("What are the roots of x² − 5x + 6"))
     client.post("/quizzes/1/attempts", json={"answers": []}, headers=auth("aarav"))
     assert client.delete(f"/teacher/questions/{answered['id']}", headers=t).status_code == 409
 
 
 def test_generate_needs_ai_key_but_manual_still_works(client, auth):
-    r = client.post("/teacher/questions/generate", json={"chapter_id": 1, "topic_id": 3, "n": 3},
+    r = client.post("/teacher/questions/generate", json={"chapter_id": 1, "topic_id": 2, "n": 3},
                     headers=auth("teacher1"))
     assert r.status_code == 503 and "manually" in r.json()["detail"]
 
 
 def test_generate_saves_validated_drafts(client, auth, monkeypatch):
     monkeypatch.setattr(llm, "generate", lambda s, p, json_mode=False: json.dumps([GOOD, {**GOOD, "correct_index": 7}]))
-    r = client.post("/teacher/questions/generate", json={"chapter_id": 1, "topic_id": 3, "n": 5},
+    r = client.post("/teacher/questions/generate", json={"chapter_id": 1, "topic_id": 2, "n": 5},
                     headers=auth("teacher1"))
     assert r.status_code == 201
     assert len(r.json()) == 1 and r.json()[0]["source"] == "ai" and r.json()[0]["status"] == "draft"
@@ -95,14 +95,14 @@ def test_generate_saves_validated_drafts(client, auth, monkeypatch):
 
 # --- practice quizzes -----------------------------------------------------------
 def test_practice_quiz_is_topic_specific_and_private(client, auth):
-    p = client.post("/me/practice", json={"topic_id": 3}, headers=auth("aarav"))
+    p = client.post("/me/practice", json={"topic_id": 2}, headers=auth("aarav"))
     assert p.status_code == 200 and 1 <= p.json()["question_count"] <= 5
     quiz_id = p.json()["quiz_id"]
     qs = client.get(f"/quizzes/{quiz_id}", headers=auth("aarav")).json()["questions"]
     assert all("correct_index" not in q for q in qs)
     assert client.get(f"/quizzes/{quiz_id}", headers=auth("diya")).status_code == 404  # private
     assert client.post("/me/practice", json={"topic_id": 99999}, headers=auth("aarav")).status_code == 404
-    assert client.post("/me/practice", json={"topic_id": 3}, headers=auth("teacher1")).status_code == 403
+    assert client.post("/me/practice", json={"topic_id": 2}, headers=auth("teacher1")).status_code == 403
     res = client.post(f"/quizzes/{quiz_id}/attempts", json={"answers": []}, headers=auth("aarav")).json()
     assert {t["topic"] for t in res["topic_breakdown"]} == {"Discriminant and nature of roots"}
 
@@ -116,8 +116,13 @@ def test_practice_prefers_unseen_questions(client, auth):
     token = client.post("/auth/login", json={"username": "practice.tester", "password": "firstpass1"}).json()["token"]
     h = {"Authorization": f"Bearer {token}"}
 
+    # The seed has exactly 5 questions per topic; add 2 so there is something unseen left after the first practice.
+    for n in (1, 2):
+        q = client.post("/teacher/questions", headers=auth("teacher1"), json=new_q(topic_id=1, stem=f"Extra factorisation question {n}?"))
+        assert client.patch(f"/teacher/questions/{q.json()['id']}", json={"status": "approved"}, headers=auth("teacher1")).status_code == 200
+
     def practice_ids():
-        quiz = client.post("/me/practice", json={"topic_id": 1}, headers=h).json()   # 7 approved questions in the seed
+        quiz = client.post("/me/practice", json={"topic_id": 1}, headers=h).json()
         ids = {q["id"] for q in client.get(f"/quizzes/{quiz['quiz_id']}", headers=h).json()["questions"]}
         client.post(f"/quizzes/{quiz['quiz_id']}/attempts", json={"answers": []}, headers=h)  # every question now seen
         return ids
