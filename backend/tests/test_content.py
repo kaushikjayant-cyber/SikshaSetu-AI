@@ -140,7 +140,7 @@ def test_upload_text_material_gets_ingested_and_searchable(client, auth):
                     files={"file": ("notes.txt", text.encode(), "text/plain")}, headers=t)
     assert r.status_code == 201
     mats = client.get("/teacher/materials?chapter_id=2", headers=t).json()
-    assert [m for m in mats if m["title"] == "Upload test"][0]["status"] == "ready"  # background task ran
+    assert [m for m in mats if m["title"] == "Upload test"][0]["status"] == "ready"
     ans = client.post("/tutor/ask", json={"chapter_id": 2, "question": "What is photosynthesis?"},
                       headers=auth("aarav")).json()
     assert ans["grounded"] and ans["sources"][0]["material"] == "Upload test"
@@ -155,6 +155,12 @@ def test_upload_rejects_bad_files(client, auth):
                        headers=auth("aarav")).status_code == 403
     assert client.post("/teacher/materials", data={"chapter_id": "99", "title": "x"},
                        files={"file": ("a.txt", b"hi", "x")}, headers=t).status_code == 404
+
+
+def test_upload_over_the_hosting_limit_is_refused(client, auth):
+    r = client.post("/teacher/materials", data={"chapter_id": "2", "title": "Too big"},
+                    files={"file": ("big.txt", b"a" * (4 * 1024 * 1024 + 1), "text/plain")}, headers=auth("teacher1"))
+    assert r.status_code == 413
 
 
 def test_real_pdf_is_ingested(client, auth):
@@ -174,4 +180,5 @@ def test_material_file_download_requires_login(client, auth):
     mats = client.get("/teacher/materials?chapter_id=1", headers=auth("teacher1")).json()
     mid = mats[0]["id"]
     assert client.get(f"/materials/{mid}/file").status_code == 401
-    assert client.get(f"/materials/{mid}/file", headers=auth("aarav")).status_code == 200
+    r = client.get(f"/materials/{mid}/file", headers=auth("aarav"))
+    assert r.status_code == 200 and "Quadratic" in r.text and r.headers["x-content-type-options"] == "nosniff"

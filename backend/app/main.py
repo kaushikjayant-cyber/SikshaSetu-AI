@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  (registers tables)
 from app.core.config import settings
-from app.core.db import Base, add_missing_columns, engine
+from app.core.db import IS_SQLITE, prepare_database
 from app.routers import admin, assignments, auth, catalog, classes, content, quizzes, tutor
 
 app = FastAPI(title="ShikshaSetu AI API", version="0.1.0")
@@ -16,11 +16,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Local dev convenience: create tables if they don't exist (SQLite or a fresh DB).
-# On Supabase, run backend/schema.sql instead.
-Base.metadata.create_all(engine)
-add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"},
-                     "chapters": {"title_hi": "VARCHAR(200)", "board_marks": "INTEGER"}})  # 21 Dec 2026: number variants, admin switch-off; 24 Dec 2026: RBSE chapter details
+if IS_SQLITE:  # the hosted database is prepared once, by scripts.seed_demo, not on every cold start
+    prepare_database()
 
 app.include_router(auth.router)
 app.include_router(catalog.router)

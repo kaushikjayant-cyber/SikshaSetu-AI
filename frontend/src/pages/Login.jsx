@@ -4,7 +4,9 @@ import { homeFor, useAuth } from '../auth/AuthContext'
 import { Icon, Logo } from '../components/ui'
 import ThemeToggle from '../components/ThemeToggle'
 
-const DEMO_PASSWORD = 'demo1234'
+// Shown on the login page in local development only, unless VITE_DEMO_PASSWORD is set for the build.
+// Never set it on a public site: the demo accounts include a teacher and an admin.
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || (import.meta.env.DEV ? 'demo1234' : '')
 const DEMO_ACCOUNTS = [
   ['Students', [['aarav', 'Class 10-A'], ['diya', 'Class 10-A'], ['kabir', 'Class 10-A']]],
   ['Teachers', [['teacher1', '3 classes'], ['teacher2', 'Class 9-A']]],
@@ -138,7 +140,7 @@ export default function Login() {
             </form>
           </div>
 
-          <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-card" aria-labelledby="demo-heading">
+          {DEMO_PASSWORD && <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-card" aria-labelledby="demo-heading">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 id="demo-heading" className="text-sm font-semibold text-slate-900">Demo accounts</h2>
               <p className="text-xs text-slate-500">Password <code className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-800">{DEMO_PASSWORD}</code> · synthetic data</p>
@@ -160,7 +162,7 @@ export default function Login() {
                 </div>
               ))}
             </dl>
-          </section>
+          </section>}
 
           <p className="mt-6 text-center text-sm text-slate-500">
             <Link to="/" className="rounded font-medium text-brand-700 hover:underline">← Back to home</Link>

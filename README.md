@@ -10,7 +10,7 @@ Backend (FastAPI, SQLite by default):
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
 copy ..\.env.example .env        # then set JWT_SECRET to a long random string
 .\.venv\Scripts\python -m scripts.seed_demo
 .\.venv\Scripts\python -m scripts.seed_synthetic   # optional: synthetic histories for 3 classes (70 students) for the teacher demo
@@ -41,6 +41,6 @@ cd backend
 .\.venv\Scripts\python -m pytest -q
 ```
 
-## Supabase
+## Put it online
 
-Run `backend/schema.sql` in the Supabase SQL editor, then set `DATABASE_URL` in `backend/.env` to the Postgres connection string (`postgresql+psycopg://...`).
+Vercel hosts the website and API, Supabase the database: see [docs/deployment.md](docs/deployment.md).

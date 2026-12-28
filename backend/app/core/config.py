@@ -15,15 +15,20 @@ class Settings(BaseSettings):
         prefix = "sqlite:///./"
         if self.database_url.startswith(prefix):
             self.database_url = f"sqlite:///{(BACKEND_DIR / self.database_url[len(prefix):]).as_posix()}"
+        # Supabase shows postgres:// or postgresql://; SQLAlchemy needs the driver name as well.
+        for scheme in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(scheme):
+                self.database_url = "postgresql+psycopg://" + self.database_url[len(scheme):]
         if self.app_env == "production":
+            if self.database_url.startswith("sqlite"):
+                raise ValueError("APP_ENV=production needs DATABASE_URL to be the Supabase Postgres address")
             if self.jwt_secret in ("change-me-in-production", "generate-a-long-random-string") or len(self.jwt_secret) < 32:
                 raise ValueError("APP_ENV=production needs JWT_SECRET to be a random string of at least 32 characters")
         return self
 
     app_env: str = "development"  # set APP_ENV=production on the hosted server
 
-    # SQLite works out of the box for local dev. For Supabase use the Postgres URL,
-    # e.g. postgresql+psycopg://user:pass@host:5432/postgres
+    # SQLite works out of the box for local dev. When hosted, use Supabase's "Transaction pooler" address (port 6543).
     database_url: str = "sqlite:///./shikshasetu.db"
     jwt_secret: str = "change-me-in-production"
     jwt_expire_minutes: int = 60 * 12

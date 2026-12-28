@@ -1,7 +1,7 @@
 """Seed SYNTHETIC demo data. Safe to re-run (skips rows that already exist).
 
 Run from backend/:  .venv/Scripts/python -m scripts.seed_demo
-Demo password comes from DEMO_PASSWORD (default 'demo1234'). Change it before any public demo.
+Demo password comes from DEMO_PASSWORD (default 'demo1234'). A hosted database refuses the default.
 """
 import os
 
@@ -9,9 +9,9 @@ from sqlalchemy import select
 
 from app import models  # noqa: F401
 from app.core.config import BACKEND_DIR
-from app.core.db import Base, SessionLocal, add_missing_columns, engine
+from app.core.db import IS_SQLITE, SessionLocal, prepare_database
 from app.core.security import hash_password
-from app.models import (Chapter, Material, MaterialChunk, Question, Quiz, QuizQuestion, SchoolClass,
+from app.models import (Chapter, Material, MaterialChunk, MaterialFile, Question, Quiz, QuizQuestion, SchoolClass,
                         Subject, Topic, User, teacher_classes)
 from app.services import llm
 from app.services.ingest import ingest_material
@@ -140,10 +140,14 @@ def _seed_notes(db, chapter, notes):
         material = Material(chapter_id=chapter.id, title=mtitle, file_path=f"content/sample/{notes}")
         db.add(material)
         db.flush()
+    data = (CONTENT_DIR / "sample" / notes).read_bytes()
+    if db.get(MaterialFile, material.id) is None:
+        db.add(MaterialFile(material_id=material.id, data=data))
+        db.commit()
     has_chunks = db.scalar(select(MaterialChunk.id).where(
         MaterialChunk.material_id == material.id, MaterialChunk.embed_model == llm.embed_tag()))
     if not has_chunks:
-        ingest_material(db, material, CONTENT_DIR / "sample" / notes)
+        ingest_material(db, material, notes, data)
     db.commit()
 
 
@@ -160,9 +164,9 @@ def _seed_curriculum(db):
 
 
 def main():
-    Base.metadata.create_all(engine)
-    add_missing_columns({"questions": {"variant": "VARCHAR(40)"}, "users": {"is_active": "BOOLEAN NOT NULL DEFAULT TRUE"},
-                     "chapters": {"title_hi": "VARCHAR(200)", "board_marks": "INTEGER"}})
+    if not IS_SQLITE and (DEMO_PASSWORD == "demo1234" or len(DEMO_PASSWORD) < 10):
+        raise SystemExit("This is a hosted database: set DEMO_PASSWORD to your own password of at least 10 characters.")
+    prepare_database()
     with SessionLocal() as db:
         created = _seed_people(db)
         db.commit()
@@ -170,7 +174,7 @@ def main():
 
     print(f"Seed complete. New users: {created or 'none (already seeded)'}")
     print("Demo logins (synthetic accounts): teacher1 (3 classes), teacher2 (9-A only), aarav, diya, kabir, admin1")
-    print("Demo password: value of DEMO_PASSWORD (default 'demo1234')")
+    print("Demo password: the value of DEMO_PASSWORD")
 
 
 if __name__ == "__main__":

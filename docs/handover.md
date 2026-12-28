@@ -123,7 +123,7 @@ Run the tests afterwards: `.\.venv\Scripts\python -m pytest -q`.
   The relevance threshold for Gemini embeddings (0.45) is a starting guess and may need tuning on the real PDF.
 - Content is a **sample** written for the demo, not the school's textbook: Class 10 Maths (Quadratic Equations, Arithmetic Progressions),
   Class 10 Science (Chemical Reactions and Equations) and Class 9 Maths (Polynomials).
-- Not yet run against Supabase/Postgres or deployed (see `deployment.md`).
+- Ready for Vercel + Supabase, but not yet run against Supabase or deployed (see `deployment.md`).
 - Gap labels need enough quiz evidence; new students show "Not enough evidence yet" by design.
 - Login throttling is per server process (fine for one instance). No password-reset or email flow.
 - Hindi answers need the Gemini key. Offline, the tutor quotes the English notes and only its "not found" message is in Hindi. The interface text is English.

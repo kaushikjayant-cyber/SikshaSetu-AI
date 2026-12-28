@@ -39,9 +39,11 @@ export default function Materials() {
       const res = await fetch(`${BASE}/teacher/materials`, { method: 'POST', headers: { Authorization: `Bearer ${tokenStore.get()}` }, body: form })
       const data = await res.json().catch(() => null)
       if (res.status === 401) { tokenStore.clear(); window.location.assign('/login'); return }
-      if (!res.ok) throw new Error(res.status === 413 ? 'File is too large (limit 15 MB)' : errorText(data?.detail))
+      if (!res.ok) throw new Error(res.status === 413 ? 'File is too large (limit 4 MB)' : errorText(data?.detail))
       setTitle(''); setFile(null); e.target.reset()
-      setMsg({ type: 'ok', text: 'Uploaded. Processing for the AI tutor.' })
+      setMsg(data?.status === 'failed'
+        ? { type: 'error', text: 'Uploaded, but no readable text was found. Scanned pages do not work; use a PDF with selectable text.' }
+        : { type: 'ok', text: 'Uploaded. The AI tutor can use it now.' })
       setVersion((v) => v + 1)
     } catch (err) {
       setMsg({ type: 'error', text: err.message })
@@ -88,7 +90,7 @@ export default function Materials() {
             <label className="text-sm font-medium text-slate-700">Title
               <input required value={title} onChange={(e) => setTitle(e.target.value)} className={inputCls} />
             </label>
-            <label className="text-sm font-medium text-slate-700">File (.pdf or .txt, up to 15 MB)
+            <label className="text-sm font-medium text-slate-700">File (.pdf or .txt, up to 4 MB)
               <input required type="file" accept=".pdf,.txt" onChange={(e) => setFile(e.target.files[0])}
                 className="mt-1 block w-full rounded-lg border border-dashed border-slate-300 bg-white p-2 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
             </label>

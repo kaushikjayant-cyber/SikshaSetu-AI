@@ -1,6 +1,5 @@
 """Turn an approved document (PDF or text) into searchable chunks."""
 import re
-from pathlib import Path
 
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -12,14 +11,14 @@ MAX_CHARS = 900
 PAGE_MARK = re.compile(r"^=== Page (\d+) ===\s*$", re.M)
 
 
-def read_pages(path: Path) -> list[tuple[int, str]]:
+def read_pages(name: str, data: bytes) -> list[tuple[int, str]]:
     """Return [(page_number, text)]. PDFs use real pages; .txt uses '=== Page N ===' markers."""
-    if path.suffix.lower() == ".pdf":
+    if name.lower().endswith(".pdf"):
         import fitz  # PyMuPDF
 
-        with fitz.open(path) as doc:
+        with fitz.open(stream=data, filetype="pdf") as doc:
             return [(i + 1, page.get_text()) for i, page in enumerate(doc)]
-    text = path.read_text(encoding="utf-8")
+    text = data.decode("utf-8-sig")
     parts = PAGE_MARK.split(text)
     if len(parts) == 1:
         return [(1, text)]
@@ -55,10 +54,10 @@ def chunk_pages(pages: list[tuple[int, str]]) -> list[tuple[int, str]]:
     return chunks
 
 
-def ingest_material(db: Session, material: Material, path: Path) -> int:
+def ingest_material(db: Session, material: Material, name: str, data: bytes) -> int:
     """(Re)build all chunks for a material. Returns the chunk count; sets material.status."""
     try:
-        chunks = chunk_pages(read_pages(path))
+        chunks = chunk_pages(read_pages(name, data))
         if not chunks:
             raise ValueError("No readable text found (scanned PDFs need OCR).")
         vectors = llm.embed([c[1] for c in chunks], document=True)

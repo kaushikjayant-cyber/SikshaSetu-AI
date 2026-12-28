@@ -1,0 +1,4 @@
+# Local development and tests. The hosted API installs only requirements.txt.
+-r requirements.txt
+uvicorn[standard]==0.32.*
+pytest==8.*

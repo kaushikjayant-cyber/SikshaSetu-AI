@@ -14,12 +14,7 @@ from scripts import seed_demo  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def client(tmp_path_factory):
-    # Uploads made by tests go to a temporary folder, never into backend/uploads.
-    from app.routers import content
-    uploads = tmp_path_factory.mktemp("uploads")
-    content.ALLOWED_ROOTS[content.ALLOWED_ROOTS.index(content.UPLOAD_DIR)] = uploads
-    content.UPLOAD_DIR = uploads
+def client():
     Base.metadata.drop_all(engine)
     seed_demo.main()
     return TestClient(app)

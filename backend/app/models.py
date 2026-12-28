@@ -1,7 +1,7 @@
-"""Database models. Mirrors backend/schema.sql (Postgres/Supabase)."""
+"""Database models: the one definition of the tables, for SQLite and for Postgres (Supabase)."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, DateTime, ForeignKey, Integer, String, Table,
+from sqlalchemy import (JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, Table,
                         Column, Text, UniqueConstraint, true)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -84,6 +84,13 @@ class Material(Base):
     status: Mapped[str] = mapped_column(String(20), default="processing")  # processing|ready|failed
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class MaterialFile(Base):
+    """The uploaded file itself. Kept in the database because hosted servers have no permanent disk."""
+    __tablename__ = "material_files"
+    material_id: Mapped[int] = mapped_column(ForeignKey("materials.id", ondelete="CASCADE"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class MaterialChunk(Base):

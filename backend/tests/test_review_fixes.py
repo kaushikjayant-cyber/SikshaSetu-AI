@@ -1,9 +1,8 @@
 """Rules added after the manual review: assignment question sets stay fixed, grade limits, material removal."""
 from datetime import datetime, timedelta, timezone
 
-from app.core.config import BACKEND_DIR
 from app.core.db import SessionLocal
-from app.models import Material, MaterialChunk, Quiz
+from app.models import Material, MaterialChunk, MaterialFile, Quiz
 
 
 def _chapter(client, auth, title):
@@ -111,17 +110,12 @@ def test_teacher_can_delete_an_uploaded_material(client, auth):
     assert r.status_code == 201, r.text
     mid = r.json()["id"]
     with SessionLocal() as db:
-        m = db.get(Material, mid)
-        if m.status == "processing":  # background ingest may not have run yet in the test client
-            m.status = "ready"
-            db.commit()
-        path = (BACKEND_DIR.parent / m.file_path).resolve()
+        assert db.get(MaterialFile, mid) is not None
     assert client.delete(f"/teacher/materials/{mid}", headers=auth("aarav")).status_code == 403
     assert client.delete(f"/teacher/materials/{mid}", headers=auth("teacher1")).status_code == 204
     with SessionLocal() as db:
-        assert db.get(Material, mid) is None
+        assert db.get(Material, mid) is None and db.get(MaterialFile, mid) is None
         assert db.query(MaterialChunk).filter(MaterialChunk.material_id == mid).count() == 0
-    assert not path.exists()
     assert client.delete(f"/teacher/materials/{mid}", headers=auth("teacher1")).status_code == 404
 
 

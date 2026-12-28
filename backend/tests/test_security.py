@@ -80,8 +80,8 @@ def test_login_is_throttled_after_repeated_failures(client):
 
 
 def test_production_refuses_weak_jwt_secret():
-    with pytest.raises(ValueError):
-        Settings(app_env="production", jwt_secret="change-me-in-production", _env_file=None)
-    with pytest.raises(ValueError):
-        Settings(app_env="production", jwt_secret="short", _env_file=None)
-    assert Settings(app_env="production", jwt_secret="x" * 40, _env_file=None).app_env == "production"
+    with pytest.raises(ValueError, match="JWT_SECRET"):
+        Settings(app_env="production", jwt_secret="change-me-in-production", _env_file=None, database_url="postgresql://u:p@h/db")
+    with pytest.raises(ValueError, match="JWT_SECRET"):
+        Settings(app_env="production", jwt_secret="short", _env_file=None, database_url="postgresql://u:p@h/db")
+    assert Settings(app_env="production", jwt_secret="x" * 40, _env_file=None, database_url="postgresql://u:p@h/db").app_env == "production"

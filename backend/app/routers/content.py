@@ -1,25 +1,21 @@
 """Teacher-facing content management: question bank and study materials."""
-import uuid
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import Response as HttpResponse
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import BACKEND_DIR
-from app.core.db import SessionLocal, get_db
+from app.core.db import get_db
 from app.core.deps import get_current_user, require_teacher
-from app.models import Assignment, Chapter, Material, MaterialChunk, Question, QuizQuestion, Response, Topic, User
+from app.models import Assignment, Chapter, Material, MaterialChunk, MaterialFile, Question, QuizQuestion, Response, Topic, User
 from app.services import llm, quizgen
 from app.services.ingest import ingest_material
 
 router = APIRouter(tags=["content"])
-UPLOAD_DIR = BACKEND_DIR / "uploads"
-MAX_UPLOAD = 15 * 1024 * 1024
-ALLOWED_ROOTS = [BACKEND_DIR.parent / "content", UPLOAD_DIR]
+MAX_UPLOAD = 4 * 1024 * 1024  # Vercel refuses requests over 4.5 MB
 
 
 # ---------------------------------------------------------------- questions
@@ -156,15 +152,6 @@ def delete_question(question_id: int, _: User = Depends(require_teacher), db: Se
 
 
 # ---------------------------------------------------------------- materials
-def _ingest_in_background(material_id: int, path: Path):
-    with SessionLocal() as db:
-        material = db.get(Material, material_id)
-        try:
-            ingest_material(db, material, path)
-        except Exception:
-            pass  # ingest_material already marked the material as failed
-
-
 @router.get("/teacher/materials")
 def list_materials(chapter_id: int, _: User = Depends(require_teacher), db: Session = Depends(get_db)):
     rows = db.scalars(select(Material).where(Material.chapter_id == chapter_id).order_by(Material.id))
@@ -172,35 +159,33 @@ def list_materials(chapter_id: int, _: User = Depends(require_teacher), db: Sess
 
 
 @router.post("/teacher/materials", status_code=201)
-async def upload_material(background: BackgroundTasks, chapter_id: int = Form(...), title: str = Form(...),
-                          file: UploadFile = File(...), user: User = Depends(require_teacher),
-                          db: Session = Depends(get_db)):
+def upload_material(chapter_id: int = Form(...), title: str = Form(...), file: UploadFile = File(...),
+                    user: User = Depends(require_teacher), db: Session = Depends(get_db)):
     if db.get(Chapter, chapter_id) is None:
         raise HTTPException(404, "Chapter not found")
     ext = Path(file.filename or "").suffix.lower()
     if ext not in (".pdf", ".txt"):
         raise HTTPException(422, "Only .pdf and .txt files are supported")
-    data = await file.read(MAX_UPLOAD + 1)
+    data = file.file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
-        raise HTTPException(413, "File is too large (limit 15 MB)")
+        raise HTTPException(413, "File is too large (limit 4 MB)")
     if ext == ".pdf" and not data.startswith(b"%PDF"):
         raise HTTPException(422, "This file is not a valid PDF")
     title = title.strip()[:200]
     if not title:
         raise HTTPException(422, "Please give the material a title")
 
-    UPLOAD_DIR.mkdir(exist_ok=True)
-    path = UPLOAD_DIR / f"{uuid.uuid4().hex}{ext}"  # never use the client's filename on disk
-    path.write_bytes(data)
-    try:
-        stored = str(path.relative_to(BACKEND_DIR.parent))
-    except ValueError:  # upload folder outside the project (tests use a temporary one)
-        stored = str(path)
-    material = Material(chapter_id=chapter_id, title=title, file_path=stored,
-                        status="processing", uploaded_by=user.id)
+    name = Path(file.filename or "").name[-200:]
+    material = Material(chapter_id=chapter_id, title=title, file_path=name, status="processing", uploaded_by=user.id)
     db.add(material)
+    db.flush()
+    db.add(MaterialFile(material_id=material.id, data=data))
     db.commit()
-    background.add_task(_ingest_in_background, material.id, path)
+    # Done before answering: a hosted function may be stopped as soon as the response is sent.
+    try:
+        ingest_material(db, material, name, data)
+    except Exception:
+        pass  # ingest_material already marked the material as failed, and the page shows that
     return {"id": material.id, "title": material.title, "status": material.status}
 
 
@@ -212,13 +197,10 @@ def delete_material(material_id: int, _: User = Depends(require_teacher), db: Se
         raise HTTPException(404, "Material not found")
     if m.status == "processing":
         raise HTTPException(409, "This file is still being processed. Try again in a moment.")
-    path = (BACKEND_DIR.parent / m.file_path).resolve()
+    db.execute(MaterialFile.__table__.delete().where(MaterialFile.material_id == m.id))
     db.execute(MaterialChunk.__table__.delete().where(MaterialChunk.material_id == m.id))
     db.delete(m)
     db.commit()
-    # Only uploaded copies are removed from disk; seeded sample notes in content/ stay in the repo.
-    if UPLOAD_DIR.resolve() in path.parents and path.is_file():
-        path.unlink(missing_ok=True)
 
 
 @router.get("/materials/{material_id}/file")
@@ -226,7 +208,9 @@ def material_file(material_id: int, _: User = Depends(get_current_user), db: Ses
     m = db.get(Material, material_id)
     if m is None or m.status != "ready":
         raise HTTPException(404, "Material not found")
-    path = (BACKEND_DIR.parent / m.file_path).resolve()
-    if not any(root.resolve() in path.parents for root in ALLOWED_ROOTS) or not path.is_file():
+    stored = db.get(MaterialFile, m.id)
+    if stored is None:
         raise HTTPException(404, "Material not found")
-    return FileResponse(path, filename=path.name)
+    pdf = m.file_path.lower().endswith(".pdf")
+    return HttpResponse(stored.data, media_type="application/pdf" if pdf else "text/plain; charset=utf-8",
+                    headers={"X-Content-Type-Options": "nosniff"})
